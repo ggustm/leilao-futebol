@@ -575,7 +575,9 @@ function desenhar(){
  } else $("cbonus").style.display="none";
 
  const escalando=E.fase==="escalar"&&E.pend;
- $("areaLance").style.display=escalando?"none":"block";
+ const hol=E.modoLeilao==="holandes";
+ $("areaLance").style.display=(escalando||hol)?"none":"block";
+ $("areaHolandes").style.display=(escalando||!hol)?"none":"block";
  $("areaEscalar").style.display=escalando?"block":"none";
 
  if(escalando){
@@ -1058,7 +1060,13 @@ function seguirChave(){
 
 /* ---------- CARTÃO COMPARTILHÁVEL ---------- */
 function compartilhar(){
- const r=E.res,R=CFG.rotulos,L=[];
+ const r=E&&E.res;
+ if(!r||!r.rodadas||!r.rodadas.length){
+  $("btnShare").textContent="Nada para compartilhar ainda";
+  setTimeout(()=>{$("btnShare").textContent="Copiar resultado para compartilhar";},2200);
+  return;
+ }
+ const R=CFG.rotulos,L=[];
  const final=r.rodadas[r.rodadas.length-1].jogos[0], p=final.partida;
  L.push("⚽ LEILÃO DO FUTEBOL GR");
  if(r.rodadas.length>1){
