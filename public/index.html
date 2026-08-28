@@ -154,6 +154,27 @@ h1 em{font-style:normal;color:var(--ouro)}
 .velbar button.sel{border-color:var(--ouro);background:rgba(255,210,63,.12);color:var(--ouro)}
 .penplacar{text-align:center;font-family:var(--mono);font-size:.95rem;color:var(--ouro);background:var(--noite);border:1px solid var(--linha);border-radius:10px;padding:10px;margin-bottom:10px}
 .avisoFim{font-size:.85rem;color:var(--ciano);min-height:1.2em;margin-top:8px}
+.cadeiras{display:flex;flex-direction:column;gap:6px;margin:16px 0}
+.cad{display:flex;justify-content:space-between;align-items:center;padding:9px 13px;border-radius:9px;background:var(--noite);border:1px solid var(--linha);font-size:.86rem}
+.cad.livre{color:var(--fraco);font-style:italic}
+.cad.eu{border-color:var(--ok)}
+.lance.holandes .v{color:#ffe98a}
+.barra{height:6px;border-radius:99px;background:var(--linha);overflow:hidden;margin:10px 0 6px}
+.barra-in{height:100%;background:linear-gradient(90deg,#ff4757,#ffd23f);transition:width .8s linear}
+.grelha4{grid-template-columns:1fr 1fr}
+.grelha8{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.chave{display:flex;flex-direction:column;gap:16px;margin:18px 0}
+.rod{border:1px solid var(--linha);border-radius:12px;padding:14px;background:var(--noite)}
+.rod h4{font-family:var(--display);text-transform:uppercase;font-size:.9rem;letter-spacing:.1em;color:var(--fraco);margin-bottom:10px}
+.jogo{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;padding:8px 10px;border-radius:9px;background:var(--alto);margin-bottom:6px;font-size:.85rem}
+.jogo .lado{display:flex;align-items:center;gap:6px}
+.jogo .lado.dir{justify-content:flex-end;text-align:right}
+.jogo .pl{font-family:var(--mono);color:var(--ouro);font-size:1rem}
+.jogo .venceu{font-weight:800;color:var(--texto)}
+.jogo .perdeu{color:var(--fraco);opacity:.65}
+.jogo.meu{outline:1px solid var(--ok)}
+.jogo .bot{font-size:.6rem;letter-spacing:.1em;padding:2px 6px;border-radius:99px;background:var(--linha);color:var(--fraco)}
+.qui{font-size:.62rem;letter-spacing:.1em;padding:3px 7px;border-radius:99px;background:rgba(0,212,255,.15);color:var(--ciano);font-weight:700}
 .guia{text-align:left;line-height:1.65;font-size:.9rem}
 .guia h3{font-family:var(--display);text-transform:uppercase;font-size:1.1rem;color:var(--ouro);margin:22px 0 8px}
 .guia h3:first-child{margin-top:0}
@@ -200,7 +221,31 @@ h1 em{font-style:normal;color:var(--ouro)}
   <p class="exp">Define quais posições você precisa comprar. Cada técnico escolhe a sua, e o baralho é montado somando as duas.</p>
   <div class="opts" id="optFormacao"></div></div>
 
- <div class="campo"><label>Formato do confronto</label>
+ <div class="campo"><label>Quantos técnicos</label>
+  <p class="exp">Com 4 ou 8, o leilão é único e no fim sai um torneio eliminatório: semifinal com quatro, quartas de final com oito. As vagas que ninguém ocupar viram bots.</p>
+  <div class="opts" id="optNT">
+   <button type="button" class="opt sel" data-v="2"><b>2 técnicos</b><span>Confronto direto. É o único formato que aceita série de vários jogos.</span></button>
+   <button type="button" class="opt" data-v="4"><b>4 técnicos</b><span>Semifinal e final. O baralho cresce para atender todo mundo.</span></button>
+   <button type="button" class="opt" data-v="8"><b>8 técnicos</b><span>Quartas, semi e final. Leilão longo e disputadíssimo.</span></button>
+  </div></div>
+
+ <div class="campo"><label>Nível dos bots</label>
+  <p class="exp">Vale para todas as vagas preenchidas por computador.</p>
+  <div class="opts" id="optBot"></div></div>
+
+ <div class="campo"><label>Como funciona o leilão</label>
+  <div class="opts" id="optModo">
+   <button type="button" class="opt sel" data-v="ingles"><b>Lance crescente</b><span>O clássico: quem oferece mais leva. Passar é definitivo.</span></button>
+   <button type="button" class="opt" data-v="holandes"><b>Holandês</b><span>O preço começa alto e cai sozinho. O primeiro que apertar Comprar leva — mas quem espera demais perde a carta.</span></button>
+  </div></div>
+
+ <div class="campo"><label>Química de elenco</label>
+  <div class="opts" id="optQuimica">
+   <button type="button" class="opt sel" data-v="0"><b>Desligada</b><span>Só o overall conta. Monte o time que quiser.</span></button>
+   <button type="button" class="opt" data-v="1"><b>Ligada</b><span>Jogadores da mesma liga e do mesmo clube se entendem melhor: até 6% de chances a mais e 5% de defesa. Premia quem monta com identidade.</span></button>
+  </div></div>
+
+ <div class="campo" id="campoSerie"><label>Formato do confronto</label>
   <p class="exp">Numa série, vocês repetem o leilão a cada partida com um baralho novo. Quem chegar primeiro à metade mais um leva o título.</p>
   <div class="opts" id="optSerie">
    <button type="button" class="opt sel" data-v="1"><b>Partida única</b><span>Um leilão, um jogo, acabou.</span></button>
@@ -226,10 +271,12 @@ h1 em{font-style:normal;color:var(--ouro)}
 </div></div>
 
 <div class="tela" id="tEspera"><div class="caixa">
- <h2>Sala aberta</h2><p class="sub">Passe o código. O leilão começa quando ele entrar.</p>
+ <h2>Sala aberta</h2><p class="sub" id="subEspera">Passe o código para quem vai jogar.</p>
  <div class="codbox"><div class="r">Código da sala</div><div class="cod" id="codTela">——————</div></div>
  <button class="btn btn-ciano" id="btnCopiar" onclick="copiar()">Copiar código</button>
- <div class="esp"><span class="pulso"></span>Esperando o segundo técnico…</div>
+ <div class="cadeiras" id="cadeiras"></div>
+ <button class="btn btn-ouro" id="btnComecar" onclick="comecar()">Começar agora, com bots nas vagas</button>
+ <div class="esp" id="espEspera"><span class="pulso"></span>Esperando…</div>
 </div></div>
 
 <div class="tela" id="tEntrar"><div class="caixa larga">
@@ -260,6 +307,13 @@ h1 em{font-style:normal;color:var(--ouro)}
     <div class="crow"><span class="selo" id="cselo">—</span><span class="ovr" id="covr">—</span></div>
     <div class="bonuslenda" id="cbonus" style="display:none;margin:12px 0 0"></div>
    </div>
+   <div id="areaHolandes" style="display:none">
+    <div class="lance holandes"><div class="r">Preço agora</div><div class="v" id="hp">0</div>
+     <div class="barra"><div class="barra-in" id="hbarra"></div></div>
+     <div class="d" id="hd">O preço cai a cada segundo. Quem apertar primeiro leva.</div></div>
+    <button class="btn btn-ouro" id="btnComprar" onclick="comprar()">Comprar por este preço</button>
+    <button class="btn btn-fant" id="btnDesistir" onclick="passar()">Desistir desta carta</button>
+   </div>
    <div id="areaLance">
     <div class="lance"><div class="r">Lance atual</div><div class="v" id="lv">0</div><div class="d" id="ld">Ninguém deu lance</div></div>
     <div class="rap" id="rap">
@@ -276,8 +330,8 @@ h1 em{font-style:normal;color:var(--ouro)}
   <div class="bloco"><div class="btit">Histórico do mercado</div>
    <div class="log" id="log"><p class="vazio">O leilão ainda não teve movimento.</p></div></div>
  </div>
- <div class="bloco"><div class="btit">Os dois elencos</div>
-  <div class="duelo"><div class="tec eu" id="boxEu"></div><div class="tec" id="boxEle"></div></div></div>
+ <div class="bloco"><div class="btit" id="titElencos">Os elencos</div>
+  <div class="duelo" id="grelha"></div></div>
 </div></div>
 
 <div class="tela" id="tTatica"><div class="caixa larga">
@@ -305,6 +359,13 @@ h1 em{font-style:normal;color:var(--ouro)}
  <div class="penplacar" id="penPlacar" style="display:none"></div>
  <div class="narr" id="narr"></div>
  <button class="btn btn-fant" style="margin-top:12px" id="btnPular">Pular para o resultado</button>
+</div></div>
+
+<div class="tela" id="tChave"><div class="caixa larga">
+ <h2 id="tituloChave">Chaveamento</h2>
+ <p class="sub" id="subChave"></p>
+ <div class="chave" id="chaveBox"></div>
+ <button class="btn btn-ouro" id="btnChave" onclick="seguirChave()">Continuar</button>
 </div></div>
 
 <div class="tela" id="tFim"><div class="fim">
@@ -337,7 +398,9 @@ const VEL_ROT={lento:"Lento", normal:"Normal", rapido:"Rápido"};
 
 let socket=null,CFG=null,meuSlot=null,E=null,reconectando=false;
 let animou=false,ultimoStatus=null,telaFim=false,velocidade="normal";
-let sel={tamanho:5,formacao:null,serie:1,ligas:[],formacaoG:null,estilo:"equilibrado",velocidade:"normal"};
+let sel={tamanho:5,formacao:null,serie:1,ligas:[],formacaoG:null,estilo:"equilibrado",velocidade:"normal",
+         nT:2,bot:"equilibrado",modoLeilao:"ingles",quimica:0};
+let rodadaVista=0, chaveEmCurso=false;
 
 function ir(id){document.querySelectorAll(".tela").forEach(t=>t.classList.remove("on"));$(id).classList.add("on");
  telaFim=(id==="tFim");window.scrollTo(0,0);}
@@ -364,7 +427,7 @@ socket.on("estado",e=>{
  const antes=ultimoStatus;
  E=e;ultimoStatus=e.status;
  if(e.status==="partida"&&antes!=="partida"){animou=false;telaFim=false;}
- if(e.status==="leilao"&&antes!=="leilao"){animou=false;telaFim=false;pararCampo();}
+ if(e.status==="leilao"&&antes!=="leilao"){animou=false;telaFim=false;rodadaVista=0;chaveEmCurso=false;pararCampo();}
  desenhar();
 });
 
@@ -377,6 +440,13 @@ function grupo(id,cb){
 function montarOpcoes(){
  grupo("optTamanho",v=>{sel.tamanho=Number(v);montarFormacoes("optFormacao",sel.tamanho,f=>sel.formacao=f);});
  grupo("optSerie",v=>sel.serie=Number(v));
+ grupo("optNT",v=>{sel.nT=Number(v);
+  $("campoSerie").style.display = sel.nT===2 ? "block" : "none";});
+ grupo("optModo",v=>sel.modoLeilao=v);
+ grupo("optQuimica",v=>sel.quimica=Number(v));
+ $("optBot").innerHTML=Object.entries(CFG.niveis).map(([k,v],i)=>
+  `<button type="button" class="opt${k==="equilibrado"?" sel":""}" data-v="${k}"><b>${esc(v.rot)}</b><span>${esc(v.desc)}</span></button>`).join("");
+ grupo("optBot",v=>sel.bot=v);
  grupo("optVel",v=>{sel.velocidade=v;velocidade=v;});
  montarFormacoes("optFormacao",5,f=>sel.formacao=f);
  $("optLigas").innerHTML=CFG.ligas.map(l=>
@@ -399,7 +469,8 @@ function criar(){
  const ligas=[...document.querySelectorAll("#optLigas input:checked")].map(i=>i.value);
  if(!ligas.length){alert("Marque pelo menos uma lista de jogadores.");return;}
  socket.emit("criarSala",{nome:$("nomeH").value,orc:$("orc").value,tamanho:sel.tamanho,
-  formacao:sel.formacao,serie:sel.serie,velocidade:sel.velocidade,ligas},r=>{
+  formacao:sel.formacao,serie:sel.serie,velocidade:sel.velocidade,ligas,
+  nT:sel.nT,bot:sel.bot,modoLeilao:sel.modoLeilao,quimica:!!sel.quimica},r=>{
   if(!r||!r.ok)return alert((r&&r.erro)||"Não consegui abrir a sala.");
   meuSlot=r.slot;CRACHA.guardar(r.codigo,r.slot,r.token);
   $("codTela").textContent=r.codigo;ir("tEspera");});
@@ -425,7 +496,8 @@ function buscarSala(){
   av.textContent="";
   velocidade=r.velocidade||"normal";
   const serieTxt=r.serie>1?`melhor de ${r.serie}`:"partida única";
-  $("expFormG").textContent=`Sala de ${esc(r.anfitriao)}: times de ${r.tamanho} posições, ${r.orc} mi de orçamento, ${serieTxt}. Escolha como o seu time entra em campo.`;
+  const modoTxt=r.modoLeilao==="holandes"?"leilão holandês":"lance crescente";
+  $("expFormG").textContent=`Sala de ${esc(r.anfitriao)}: ${r.nT} técnicos (${r.ocupadas} já dentro), times de ${r.tamanho} posições, ${r.orc} mi, ${modoTxt}${r.quimica?", química ligada":""}, ${serieTxt}. Escolha como o seu time entra em campo.`;
   $("campoFormG").style.display="block";
   montarFormacoes("optFormacaoG",r.tamanho,f=>sel.formacaoG=f);
  });
@@ -446,6 +518,8 @@ function darLance(){
  if(!Number.isFinite(v)||v<1){$("avJogo").textContent="Digite um valor.";return;}
  $("meuLance").value="";socket.emit("lance",{valor:v});}
 function passar(){socket.emit("passar");}
+function comprar(){socket.emit("comprar");}
+function comecar(){$("btnComecar").disabled=true;socket.emit("comecar");}
 function escalar(p){socket.emit("escalar",{pos:p});}
 function confirmarEstilo(){$("btnEstilo").disabled=true;$("espTatica").style.display="block";
  socket.emit("estilo",{estilo:sel.estilo||"equilibrado"});}
@@ -468,16 +542,21 @@ document.addEventListener("keydown",e=>{if(e.key!=="Enter")return;
 /* ---------- DESENHO ---------- */
 function desenhar(){
  if(!E||!meuSlot||!CFG)return;
- if(E.status==="esperando")return;
+ if(E.status==="esperando")return telaEspera();
  if(E.status==="fim")return fimDeJogo();
- if(E.status==="partida"){ if(telaFim) return fimDeJogo(true); return partida(); }
+ if(E.status==="partida"){
+  if(telaFim) return fimDeJogo(true);
+  if(E.res && E.res.torneio) return torneio();
+  return partida();
+ }
  if(E.status==="tatica"){
   if(!$("tTatica").classList.contains("on")){ir("tTatica");$("btnEstilo").disabled=false;$("espTatica").style.display="none";}
   if(E.t[meuSlot].estiloEscolhido){$("btnEstilo").disabled=true;$("espTatica").style.display="block";}
   return;}
  if(!$("tJogo").classList.contains("on"))ir("tJogo");
 
- const eu=E.t[meuSlot],ele=E.t[outro(meuSlot)],c=E.carta;
+ const eu=E.t[meuSlot],c=E.carta;
+ const ele=E.lanceDe?E.t[E.lanceDe]:E.t[outro(meuSlot)]||eu;
  if(!eu||!ele||!c)return;
  const R=CFG.rotulos;
  const s=E.serie;
@@ -510,16 +589,26 @@ function desenhar(){
            :`<span class="ppen">fora de posição · ${o.ov} OVR (−${E.pend.carta.ov-o.ov})</span>`)+
    `</button>`).join(""):`<p class="vazio">Aguardando…</p>`;
  }else{
+  const cheio=eu.escalados>=eu.total;
+  if(hol){
+   $("hp").textContent=E.preco;
+   $("hbarra").style.width=Math.max(0,Math.min(100,(E.preco/Math.max(1,E.precoTeto))*100))+"%";
+   const podem=Object.keys(E.t).filter(k=>{const t=E.t[k];return !t.passou&&t.escalados<t.total;}).length;
+   $("hd").textContent=`Começou em ${E.precoTeto} mi · ${podem} técnico${podem>1?"s":""} ainda na disputa`;
+   $("btnComprar").disabled=cheio||eu.passou||E.preco>eu.saldo;
+   $("btnComprar").textContent=E.preco>eu.saldo?`Caro demais — você tem ${eu.saldo} mi`:`Comprar por ${E.preco} mi`;
+   $("btnDesistir").disabled=cheio||eu.passou;
+  }
   $("lv").textContent=E.lance;
   $("ld").textContent=E.lanceDe?`Lance de ${E.t[E.lanceDe].nome}`:"Ninguém deu lance";
-  const cheio=eu.escalados>=eu.total;
+  const ativos=Object.keys(E.t).filter(k=>{const t=E.t[k];return !t.passou&&t.escalados<t.total;});
   let cl="acao",txt;
-  if(!ele.online){cl="espera";txt=`${ele.nome} caiu da conexão. Assim que voltar, o leilão continua.`;}
-  else if(cheio){cl="espera";txt=`Seu time está completo. ${ele.nome} disputa o resto sozinho.`;}
-  else if(eu.passou){cl="espera";txt="Você passou nesta carta. Não dá para voltar atrás.";}
-  else if(E.lanceDe===meuSlot){cl="frente";txt=`Seu lance de ${E.lance} está na frente. Se ${ele.nome} passar, o jogador é seu.`;}
-  else if(E.lanceDe){txt=`${ele.nome} ofereceu ${E.lance}. Cubra ou passe — passar aqui é definitivo.`;}
-  else if(ele.passou){txt=`${ele.nome} passou. Qualquer lance seu leva o jogador.`;}
+  if(cheio){cl="espera";txt=`Seu time está completo. Os outros disputam o resto.`;}
+  else if(eu.passou){cl="espera";txt=hol?"Você desistiu desta carta.":"Você passou nesta carta. Não dá para voltar atrás.";}
+  else if(hol){cl="acao";txt=`O preço cai a cada segundo. Esperar sai mais barato, mas alguém pode levar antes de você.`;}
+  else if(E.lanceDe===meuSlot){cl="frente";txt=`Seu lance de ${E.lance} está na frente. Falta${ativos.length-1===1?"":"m"} ${ativos.length-1} adversário${ativos.length-1===1?"":"s"} desistir para o jogador ser seu.`;}
+  else if(E.lanceDe){txt=`${E.t[E.lanceDe].nome} ofereceu ${E.lance}. Cubra ou passe — passar aqui é definitivo.`;}
+  else if(ativos.length===1&&ativos[0]==String(meuSlot)){txt="Todos passaram. Qualquer lance seu leva o jogador.";}
   else txt="Leilão aberto. Dê o primeiro lance ou passe.";
   $("sit").className="sit "+cl;$("sit").textContent=txt;
   const trava=eu.passou||cheio||!ele.online;
@@ -528,10 +617,35 @@ function desenhar(){
   document.querySelectorAll("#rap button").forEach(b=>{
    b.disabled=trava||(E.lance+Number(b.dataset.inc))>eu.saldo;});
  }
- $("boxEu").innerHTML=cartao(eu,true);
- $("boxEle").innerHTML=cartao(ele,false);
+ const g=$("grelha");
+ g.className="duelo"+(E.nT===4?" grelha4":E.nT===8?" grelha8":"");
+ $("titElencos").textContent=E.nT===2?"Os dois elencos":`Os ${E.nT} elencos`;
+ g.innerHTML=Object.keys(E.t).map(k=>{
+  const n=Number(k);
+  return `<div class="tec ${n===meuSlot?"eu":""}">${cartao(E.t[n],n===meuSlot)}</div>`;}).join("");
  $("log").innerHTML=E.log.length?E.log.map(i=>`<div class="li ${i.tier}">${esc(i.txt)}</div>`).join("")
                                :`<p class="vazio">O leilão ainda não teve movimento.</p>`;
+}
+
+function telaEspera(){
+ if(!$("tEspera").classList.contains("on")&&!$("tEntrar").classList.contains("on"))ir("tEspera");
+ const nT=E.nT;
+ $("subEspera").textContent=`Sala de ${nT} técnicos. Passe o código; as vagas que sobrarem viram bots de nível ${CFG.niveis[E.bot].rot.toLowerCase()}.`;
+ const linhas=[];
+ for(let s=1;s<=nT;s++){
+  const t=E.t[s];
+  linhas.push(t
+   ? `<div class="cad ${s===meuSlot?"eu":""}"><span>${esc(t.nome)}${s===meuSlot?" — você":""}</span><span style="color:var(--fraco)">${esc((CFG.formacoes[t.tamanho][t.formacao]||{}).rot||"")}</span></div>`
+   : `<div class="cad livre"><span>cadeira ${s} — vazia</span><span>vira bot</span></div>`);
+ }
+ $("cadeiras").innerHTML=linhas.join("");
+ const livres=nT-E.ocupadas;
+ $("btnComecar").style.display = meuSlot===1 ? "block" : "none";
+ $("btnComecar").disabled=false;
+ $("btnComecar").textContent = livres>0 ? `Começar agora — ${livres} vaga${livres>1?"s":""} vira${livres>1?"m":""} bot` : "Começar agora";
+ $("espEspera").innerHTML = livres>0
+  ? '<span class="pulso"></span>Esperando mais '+livres+' técnico'+(livres>1?"s":"")+'…'
+  : '<span class="pulso"></span>Sala cheia, começando…';
 }
 
 function cartao(t,souEu){
@@ -547,7 +661,9 @@ function cartao(t,souEu){
       +(j.fora?`<span class="fora">fora de posição</span>`:""):"—"}</span></div>`);
   }
  }
- const tags=(souEu?'<span class="pill">Você</span>':"")+(t.online?"":'<span class="pill off">Offline</span>')
+ const tags=(souEu?'<span class="pill">Você</span>':"")+(t.bot?'<span class="bot">BOT</span>':"")
+  +(t.online||t.bot?"":'<span class="pill off">Offline</span>')
+  +((E&&E.quimica&&t.quimica)?`<span class="qui">química ${t.quimica}</span>`:"")
   +`<span class="pill form">${esc((CFG.formacoes[t.tamanho][t.formacao]||{}).rot||t.formacao)}</span>`
   +(t.lendas?`<span class="pill lend">${t.lendas} lenda${t.lendas>1?"s":""}</span>`:"");
  return `<div class="tnome">${esc(t.nome||"…")}${tags}</div>
@@ -578,9 +694,9 @@ function basePontos(snap,lado){
  return out;
 }
 
-function desenharCampo(){
- const r=E.res; if(!r||!r.times) return;
- const a=basePontos(r.times[1],1), b=basePontos(r.times[2],2);
+function desenharCampo(p){
+ if(!p||!p.times) return;
+ const a=basePontos(p.times[1],1), b=basePontos(p.times[2],2);
  jogadores=[...a,...b].map((p,i)=>({...p,x:p.bx,y:p.by,id:"j"+i}));
  const g=[];
  for(let i=0;i<10;i++)g.push(`<rect x="${i*10}" y="0" width="10" height="62" fill="${i%2?"#0f4423":"#0d3b1e"}"/>`);
@@ -713,73 +829,96 @@ function flash(t){
 }
 
 /* ---------- PARTIDA ---------- */
-let animTimer=null,penTimer=null;
+let animTimer=null,penTimer=null,jogoAtual=null;
+
 function trocarVel(v){
  velocidade=v;
  document.querySelectorAll("#velJogo button").forEach(b=>b.classList.toggle("sel",b.dataset.v===v));
 }
+
+/* Entrada única: com 2 técnicos existe uma partida só; com 4 ou 8, a minha
+   partida de cada rodada. Os dois casos usam a mesma estrutura. */
 function partida(){
+ const jogo = (E.res.rodadas[0]||{}).jogos[0];
+ if(!jogo) return fimDeJogo(true);
+ if(animou) return;
+ animarJogo(jogo, 0);
+}
+
+function animarJogo(jogo, rodada){
+ animou=true; chaveEmCurso=false; jogoAtual=jogo;
  if(!$("tPartida").classList.contains("on"))ir("tPartida");
- if(animou)return; animou=true;
- const r=E.res;
+ const p=jogo.partida, A=E.t[jogo.a], B=E.t[jogo.b];
  if(E.velocidade&&VEL[E.velocidade])trocarVel(E.velocidade);else trocarVel(velocidade);
- $("pn1").textContent=E.t[1].nome;$("pn2").textContent=E.t[2].nome;
- $("pe1").textContent=CFG.estilos[r.estilos[1]].rot;$("pe2").textContent=CFG.estilos[r.estilos[2]].rot;
+ $("pn1").textContent=A.nome+(A.bot?" (bot)":"");
+ $("pn2").textContent=B.nome+(B.bot?" (bot)":"");
+ $("pe1").textContent=p.estilos&&p.estilos[1]?CFG.estilos[p.estilos[1]].rot:"—";
+ $("pe2").textContent=p.estilos&&p.estilos[2]?CFG.estilos[p.estilos[2]].rot:"—";
  $("pg1").textContent="0";$("pg2").textContent="0";
  $("penPlacar").style.display="none";$("penPlacar").textContent="";
- desenharCampo();
  const narr=$("narr");narr.innerHTML="";
+
+ if(p.wo){
+  pararCampo();$("campo").innerHTML="";
+  $("relogio").textContent="W.O.";
+  const d=document.createElement("div");d.className="ev marco";d.textContent=p.motivo;
+  narr.appendChild(d);
+  $("btnPular").textContent=proximoRotulo(rodada);
+  $("btnPular").onclick=()=>{rodadaVista=rodada;desenharChave();};
+  return;
+ }
+
+ desenharCampo(p);
  let i=0,g1=0,g2=0,rel=0;
- const ate=r.ate||90;
+ const ate=p.ate||90;
  if(animTimer)clearInterval(animTimer);
  if(penTimer)clearInterval(penTimer);
 
- function linha(e,classe,texto){
-  const d=document.createElement("div");
-  d.className="ev "+classe; d.textContent=texto;
+ const linha=(classe,texto)=>{
+  const d=document.createElement("div");d.className="ev "+classe;d.textContent=texto;
   narr.appendChild(d);narr.scrollTop=narr.scrollHeight;
- }
+ };
  function mostrar(ate_){
-  while(i<r.linha.length&&r.linha[i].min<=ate_){
-   const e=r.linha[i];
+  while(i<p.linha.length&&p.linha[i].min<=ate_){
+   const e=p.linha[i];
    if(e.gol){if(e.time===1)g1++;else g2++;$("pg1").textContent=g1;$("pg2").textContent=g2;}
    if(e.tipo!=="marco")lanceNoCampo(e);
-   linha(e,e.tipo==="gol"?"gol":e.tipo==="marco"?"marco":e.tipo==="defesa"?"defesa":"",
+   linha(e.tipo==="gol"?"gol":e.tipo==="marco"?"marco":e.tipo==="defesa"?"defesa":"",
      (e.tipo==="marco"?"":e.min+"' — ")+e.txt);
    i++;
   }
  }
  function penalidades(aoFim){
-  if(!r.penLinha||!r.penLinha.length){aoFim();return;}
-  linha(null,"marco","Decisão por pênaltis");
+  if(!p.penLinha||!p.penLinha.length){aoFim();return;}
+  linha("marco","Decisão por pênaltis");
   $("penPlacar").style.display="block";
   let k=0;
   const intervalo=Math.max(420,2300*VEL[velocidade]);
   penTimer=setInterval(()=>{
-   if(k>=r.penLinha.length){clearInterval(penTimer);penTimer=null;aoFim();return;}
-   const e=r.penLinha[k++];
+   if(k>=p.penLinha.length){clearInterval(penTimer);penTimer=null;aoFim();return;}
+   const e=p.penLinha[k++];
    penaltiNoCampo(e);
-   const marca=e.resultado==="gol"?"⚽":e.resultado==="defesa"?"🧤":e.resultado==="trave"?"🥅":"✈️";
-   linha(e,"pen "+(e.resultado==="gol"?"gol":""),`${marca} ${e.rodada}ª — ${e.nomeTime}: ${e.txt}`);
-   $("penPlacar").textContent=`Pênaltis: ${E.t[1].nome} ${e.p1} x ${e.p2} ${E.t[2].nome}`;
+   const m=e.resultado==="gol"?"⚽":e.resultado==="defesa"?"🧤":e.resultado==="trave"?"🥅":"✈️";
+   linha("pen "+(e.resultado==="gol"?"gol":""),`${m} ${e.rodada}ª — ${e.nomeTime}: ${e.txt}`);
+   $("penPlacar").textContent=`Pênaltis: ${A.nome} ${e.p1} x ${e.p2} ${B.nome}`;
   },intervalo);
  }
  function encerrar(){
   if(animTimer){clearInterval(animTimer);animTimer=null;}
   if(penTimer){clearInterval(penTimer);penTimer=null;}
   mostrar(9999);
-  if(r.penLinha&&r.penLinha.length){
-   const u=r.penLinha[r.penLinha.length-1];
+  if(p.penLinha&&p.penLinha.length){
    $("penPlacar").style.display="block";
-   $("penPlacar").textContent=`Pênaltis: ${E.t[1].nome} ${r.pen.p1} x ${r.pen.p2} ${E.t[2].nome}`;
-   r.penLinha.slice(narr.querySelectorAll(".ev.pen").length).forEach(e=>{
-    const marca=e.resultado==="gol"?"⚽":e.resultado==="defesa"?"🧤":e.resultado==="trave"?"🥅":"✈️";
-    linha(e,"pen","{0}".replace("{0}",`${marca} ${e.rodada}ª — ${e.nomeTime}: ${e.txt}`));});
+   $("penPlacar").textContent=`Pênaltis: ${A.nome} ${p.pen.p1} x ${p.pen.p2} ${B.nome}`;
+   const jaMostrados=narr.querySelectorAll(".ev.pen").length;
+   p.penLinha.slice(jaMostrados).forEach(e=>{
+    const m=e.resultado==="gol"?"⚽":e.resultado==="defesa"?"🧤":e.resultado==="trave"?"🥅":"✈️";
+    linha("pen",`${m} ${e.rodada}ª — ${e.nomeTime}: ${e.txt}`);});
   }
-  $("pg1").textContent=r.g1;$("pg2").textContent=r.g2;
+  $("pg1").textContent=p.g1;$("pg2").textContent=p.g2;
   $("relogio").textContent="Fim";
-  $("btnPular").textContent="Ver o resultado";
-  $("btnPular").onclick=()=>fimDeJogo(true);
+  $("btnPular").textContent=proximoRotulo(rodada);
+  $("btnPular").onclick=()=>{rodadaVista=rodada;desenharChave();};
  }
  animTimer=setInterval(()=>{
   rel+=0.06/VEL[velocidade];
@@ -791,6 +930,9 @@ function partida(){
  $("btnPular").textContent="Pular para o resultado";
  $("btnPular").onclick=encerrar;
 }
+function proximoRotulo(rodada){
+ return (E.res.rodadas.length>1) ? "Ver o chaveamento" : "Ver o resultado";
+}
 
 function fimDeJogo(forcado){
  if(!forcado&&E.status==="partida")return;
@@ -798,69 +940,157 @@ function fimDeJogo(forcado){
  if(penTimer){clearInterval(penTimer);penTimer=null;}
  pararCampo();
  ir("tFim");
- const r=E.res,s=r.serie||{total:1,vitorias:{1:0,2:0}};
- if(r.wo){
-  $("tituloFim").textContent=r.venc?`${E.t[r.venc].nome} venceu`:"Empate";
-  $("motivoFim").textContent=r.motivo;
- }else{
-  $("tituloFim").textContent=`${E.t[r.venc].nome} venceu por ${r.g1} a ${r.g2}`;
-  let m=`Decidido no ${r.decidido}.`;
-  if(r.pen)m+=` Nos pênaltis, ${r.pen.p1} a ${r.pen.p2}.`;
-  m+=` ${E.t[1].nome} jogou ${CFG.estilos[r.estilos[1]].rot.toLowerCase()}, ${E.t[2].nome} jogou ${CFG.estilos[r.estilos[2]].rot.toLowerCase()}.`;
-  m+=` Overall médio: ${r.times[1].media} contra ${r.times[2].media}.`;
-  $("motivoFim").textContent=m;
- }
- const vit=(E.serie&&E.serie.vitorias)||s.vitorias;
- $("serieBox").innerHTML=`<div class="serie"><span>${esc(E.t[1].nome)}</span><b>${vit[1]}</b>
-  <span style="color:var(--fraco)">${s.total>1?`melhor de ${s.total} · precisa de ${s.precisa}`:"confrontos"}</span>
-  <b>${vit[2]}</b><span>${esc(E.t[2].nome)}</span></div>`;
+ const r=E.res, s=r.serie||{total:1,vitorias:{}};
+ const campeao=r.campeao;
+ const final=r.rodadas[r.rodadas.length-1].jogos[0];
+ const p=final.partida;
 
- const campeao=s.campeao;
+ if(r.rodadas.length>1){
+  $("tituloFim").textContent=`${E.t[campeao].nome} é campeão`;
+  const perdedor=final.venc===final.a?final.b:final.a;
+  $("motivoFim").textContent = p.wo
+   ? `Final decidida por W.O. ${p.motivo}`
+   : `Na final, ${E.t[final.a].nome} ${p.g1} x ${p.g2} ${E.t[final.b].nome}, decidido no ${p.decidido}` +
+     (p.pen?` (pênaltis ${p.pen.p1} a ${p.pen.p2})`:"") +
+     `. ${campeao===meuSlot?"O título é seu.":`${E.t[perdedor].nome} ficou com o vice.`}`;
+ } else {
+  const A=E.t[final.a], B=E.t[final.b];
+  if(p.wo){
+   $("tituloFim").textContent=`${E.t[campeao].nome} venceu`;
+   $("motivoFim").textContent=p.motivo;
+  } else {
+   $("tituloFim").textContent=`${E.t[campeao].nome} venceu por ${Math.max(p.g1,p.g2)} a ${Math.min(p.g1,p.g2)}`;
+   let m=`Decidido no ${p.decidido}.`;
+   if(p.pen)m+=` Nos pênaltis, ${p.pen.p1} a ${p.pen.p2}.`;
+   if(p.estilos)m+=` ${A.nome} jogou ${CFG.estilos[p.estilos[1]].rot.toLowerCase()}, ${B.nome} jogou ${CFG.estilos[p.estilos[2]].rot.toLowerCase()}.`;
+   m+=` Overall médio: ${p.times[1].media} contra ${p.times[2].media}.`;
+   if(E.quimica)m+=` Química: ${p.times[1].quimica.valor} contra ${p.times[2].quimica.valor}.`;
+   $("motivoFim").textContent=m;
+  }
+ }
+
+ const vit=(E.serie&&E.serie.vitorias)||s.vitorias;
+ if(E.nT===2){
+  $("serieBox").innerHTML=`<div class="serie"><span>${esc(E.t[1].nome)}</span><b>${vit[1]||0}</b>
+   <span style="color:var(--fraco)">${s.total>1?`melhor de ${s.total} · precisa de ${s.precisa}`:"confrontos"}</span>
+   <b>${vit[2]||0}</b><span>${esc(E.t[2].nome)}</span></div>`;
+ } else {
+  $("serieBox").innerHTML = r.rodadas.map(rod=>
+   `<div class="rod"><h4>${esc(rod.nome)}</h4>`+rod.jogos.map(j=>{
+     const q=j.partida, meu=(j.a===meuSlot||j.b===meuSlot);
+     return `<div class="jogo ${meu?"meu":""}">
+      <span class="lado ${j.venc===j.a?"venceu":"perdeu"}">${esc(E.t[j.a].nome)}</span>
+      <span class="pl">${q.wo?"W—O":q.g1+" — "+q.g2}</span>
+      <span class="lado dir ${j.venc===j.b?"venceu":"perdeu"}">${esc(E.t[j.b].nome)}</span></div>`;
+    }).join("")+`</div>`).join("");
+ }
+
+ const serieFechada=s.campeao;
  const pedi=E.serie&&E.serie.revanche&&E.serie.revanche[meuSlot];
- const pediuEle=E.serie&&E.serie.revanche&&E.serie.revanche[outro(meuSlot)];
- if(campeao){
-  $("tituloFim").textContent=`${E.t[campeao].nome} é campeão da melhor de ${s.total}`;
+ if(serieFechada){
+  $("tituloFim").textContent=`${E.t[serieFechada].nome} é campeão da melhor de ${s.total}`;
   $("btnRevanche").style.display="none";
   $("btnNovaSerie").style.display="block";
   $("btnNovaSerie").disabled=!!pedi;
-  $("btnNovaSerie").textContent=pedi?"Aguardando o adversário…":`Começar nova melhor de ${s.total}`;
- }else{
+  $("btnNovaSerie").textContent=pedi?"Aguardando os outros…":`Começar nova melhor de ${s.total}`;
+ } else {
   $("btnNovaSerie").style.display="none";
   $("btnRevanche").style.display="block";
   $("btnRevanche").disabled=!!pedi;
-  $("btnRevanche").textContent=pedi?"Aguardando o adversário…"
-   :(s.total>1?`Jogar a partida ${s.atual+1}`:"Jogar de novo com o mesmo adversário");
+  $("btnRevanche").textContent=pedi?"Aguardando os outros…"
+   :(s.total>1?`Jogar a partida ${s.atual+1}`:(E.nT>2?"Novo torneio com os mesmos técnicos":"Jogar de novo com o mesmo adversário"));
  }
- $("avisoFim").textContent=pediuEle&&!pedi?`${E.t[outro(meuSlot)].nome} já quer jogar de novo.`:"";
- $("dueloFim").innerHTML=[1,2].map(k=>{
-  const t={...E.t[k],time:r.times[k].time,media:r.times[k].media};
+ $("avisoFim").textContent="";
+ const meus=[final.a,final.b].includes(meuSlot)?[final.a,final.b]:[final.a,final.b];
+ $("dueloFim").innerHTML=meus.map((k,i)=>{
+  const t={...E.t[k], time:p.times[i+1].time, media:p.times[i+1].media, quimica:p.times[i+1].quimica.valor};
   return `<div class="tec ${meuSlot===k?"eu":""}">${cartao(t,meuSlot===k)}</div>`;}).join("");
+}
+
+/* ---------- TORNEIO (4 ou 8 técnicos) ---------- */
+function meuJogoNa(rodada){
+ return (E.res.rodadas[rodada]?.jogos || []).find(j => j.a === meuSlot || j.b === meuSlot);
+}
+function torneio(){
+ if(chaveEmCurso) return;
+ const r=E.res;
+ const jogo=meuJogoNa(rodadaVista);
+ if(jogo && !jogo._visto){
+  jogo._visto=true;
+  return animarJogo(jogo, rodadaVista);
+ }
+ desenharChave();
+}
+function desenharChave(){
+ chaveEmCurso=true;
+ ir("tChave");
+ const r=E.res;
+ const eliminado=!meuJogoNa(rodadaVista);
+ $("tituloChave").textContent = rodadaVista>=r.rodadas.length ? "Fim do torneio" : r.rodadas[rodadaVista].nome;
+ $("subChave").textContent = rodadaVista>=r.rodadas.length
+  ? `${esc(E.t[r.campeao].nome)} levantou a taça.`
+  : eliminado ? "Você está fora. Acompanhe o resto do chaveamento."
+              : "Sua partida terminou. Veja como ficou o restante.";
+ const ate = Math.min(rodadaVista+1, r.rodadas.length);
+ $("chaveBox").innerHTML=r.rodadas.slice(0,ate).map(rod=>
+  `<div class="rod"><h4>${esc(rod.nome)}</h4>`+rod.jogos.map(j=>{
+   const p=j.partida, meu=(j.a===meuSlot||j.b===meuSlot);
+   const ga=p.wo?"W":p.g1, gb=p.wo?"O":p.g2;
+   const na=E.t[j.a].nome, nb=E.t[j.b].nome;
+   const pen=p.pen?` <span style="color:var(--fraco);font-size:.72rem">(pên ${p.pen.p1}-${p.pen.p2})</span>`:"";
+   return `<div class="jogo ${meu?"meu":""}">
+    <span class="lado ${j.venc===j.a?"venceu":"perdeu"}">${esc(na)}${E.t[j.a].bot?' <span class="bot">bot</span>':""}</span>
+    <span class="pl">${ga} — ${gb}${pen}</span>
+    <span class="lado dir ${j.venc===j.b?"venceu":"perdeu"}">${E.t[j.b].bot?'<span class="bot">bot</span> ':""}${esc(nb)}</span></div>`;
+  }).join("")+`</div>`).join("");
+ const acabou = rodadaVista >= r.rodadas.length-1;
+ $("btnChave").textContent = acabou ? "Ver o resultado final"
+   : (meuJogoNa(rodadaVista+1) ? `Jogar a ${r.rodadas[rodadaVista+1].nome.toLowerCase()}` : "Ver a próxima rodada");
+}
+function seguirChave(){
+ const r=E.res;
+ if(rodadaVista >= r.rodadas.length-1){ chaveEmCurso=false; return fimDeJogo(true); }
+ rodadaVista++;
+ chaveEmCurso=false;
+ animou=false;
+ torneio();
 }
 
 /* ---------- CARTÃO COMPARTILHÁVEL ---------- */
 function compartilhar(){
- const r=E.res,R=CFG.rotulos;
- const L=[];
+ const r=E.res,R=CFG.rotulos,L=[];
+ const final=r.rodadas[r.rodadas.length-1].jogos[0], p=final.partida;
  L.push("⚽ LEILÃO DO FUTEBOL GR");
- if(r.wo) L.push(`${E.t[r.venc?r.venc:1].nome} venceu por W.O.`);
- else{
-  L.push(`${E.t[1].nome} ${r.g1} x ${r.g2} ${E.t[2].nome}`);
-  L.push(`Decidido no ${r.decidido}${r.pen?` (pênaltis ${r.pen.p1} x ${r.pen.p2})`:""}`);
+ if(r.rodadas.length>1){
+  L.push(`${E.t[r.campeao].nome} campeão — ${E.nT} técnicos`);
+  L.push("");
+  for(const rod of r.rodadas){
+   L.push(rod.nome.toUpperCase());
+   for(const j of rod.jogos){
+    const q=j.partida;
+    L.push(`  ${E.t[j.a].nome} ${q.wo?"W":q.g1} x ${q.wo?"O":q.g2} ${E.t[j.b].nome}`+(q.pen?` (pên ${q.pen.p1}-${q.pen.p2})`:""));
+   }
+  }
+  L.push("");
+ } else {
+  L.push(`${E.t[final.a].nome} ${p.wo?"W":p.g1} x ${p.wo?"O":p.g2} ${E.t[final.b].nome}`);
+  if(!p.wo)L.push(`Decidido no ${p.decidido}${p.pen?` (pênaltis ${p.pen.p1} x ${p.pen.p2})`:""}`);
+  const s=r.serie||{};
+  if(s.total>1)L.push(`Melhor de ${s.total} — ${s.vitorias[1]} a ${s.vitorias[2]}`);
+  L.push("");
  }
- const s=r.serie||{};
- if(s.total>1)L.push(`Melhor de ${s.total} — ${s.vitorias[1]} a ${s.vitorias[2]}`);
- L.push("");
  for(const k of [1,2]){
-  const t=r.times[k];
+  const t=p.times[k]; if(!t) continue;
   const fr=(CFG.formacoes[t.tamanho]||{})[t.formacao];
-  L.push(`— ${t.nome.toUpperCase()} · ${(fr&&fr.rot)||t.formacao} · overall médio ${t.media}${t.lendas?` · ${t.lendas} lenda${t.lendas>1?"s":""}`:""}`);
-  for(const p of CFG.posicoes) for(const j of (t.time[p]||[]))
-   L.push(`   ${R[p].slice(0,3).toUpperCase()} ${j.nome}${j.clube?` (${j.clube})`:""} ${j.overall}${j.lenda?" ★":""}`);
+  L.push(`— ${t.nome.toUpperCase()}${t.bot?" (bot)":""} · ${(fr&&fr.rot)||t.formacao} · overall ${t.media}`
+    +(t.lendas?` · ${t.lendas} lenda${t.lendas>1?"s":""}`:"")
+    +(E.quimica?` · química ${t.quimica.valor}`:""));
+  for(const pos of CFG.posicoes) for(const j of (t.time[pos]||[]))
+   L.push(`   ${R[pos].slice(0,3).toUpperCase()} ${j.nome}${j.clube?` (${j.clube})`:""} ${j.overall}${j.lenda?" ★":""}`);
   L.push(`   caixa: ${t.saldo} mi restantes de ${E.orc}`);
   L.push("");
  }
- const txt=L.join("\n");
- navigator.clipboard.writeText(txt)
+ navigator.clipboard.writeText(L.join("\n"))
   .then(()=>{$("btnShare").textContent="Copiado. Cole no WhatsApp";})
   .catch(()=>{$("btnShare").textContent="Não consegui copiar";});
  setTimeout(()=>{$("btnShare").textContent="Copiar resultado para compartilhar";},2600);
@@ -906,6 +1136,26 @@ function escreverGuia(){
 <li><strong>Rápido</strong> — 90 minutos em 30 segundos. Para quem quer o placar.</li>
 </ul>
 <p>Quem cria a sala define o padrão, mas cada um pode trocar durante o jogo pelos botões acima do campo. A prorrogação e os pênaltis seguem o mesmo ritmo.</p>
+
+<h3>Salas de 4 e 8 técnicos</h3>
+<p>Com quatro ou oito, o leilão é único: todo mundo disputa o mesmo baralho ao mesmo tempo, e a carta só sai quando todos os adversários desistem. O baralho cresce para atender a soma das formações — oito times de onze geram mais de cem cartas.</p>
+<p>Depois vem o torneio eliminatório, sorteado na hora: semifinal e final com quatro, quartas com oito. Você assiste às suas partidas e vê o chaveamento se preencher entre elas.</p>
+<p><strong>As cadeiras vazias viram bots.</strong> Quem criou a sala pode esperar todo mundo entrar ou apertar "Começar agora" e deixar o computador preencher o resto.</p>
+
+<h3>Os bots</h3>
+<ul>
+<li><strong>Fácil</strong> — avalia mal as cartas e se empolga nos lances. Gasta cedo e depois assiste ao leilão sem caixa.</li>
+<li><strong>Equilibrado</strong> — joga como um humano razoável.</li>
+<li><strong>Difícil</strong> — avalia com precisão e, principalmente, <em>não se empolga</em>. Guarda caixa para as vagas que faltam.</li>
+</ul>
+<p>Esse é o segredo do jogo, aliás: pagar demais é fraqueza. Quem estoura o orçamento cedo entrega o resto do baralho de graça aos adversários. Nos testes, o difícil monta times com quatro pontos de overall a mais que o fácil.</p>
+
+<h3>Leilão holandês</h3>
+<p>Opção na criação da sala. Em vez de lance crescente, o preço começa alto e cai a cada segundo. O primeiro que apertar Comprar leva pelo preço do momento. Esperar sai mais barato — até alguém levar na sua frente. É um jogo de nervos, e bem mais rápido que o leilão tradicional.</p>
+
+<h3>Química de elenco</h3>
+<p>Opção na criação da sala. Jogadores da mesma liga e do mesmo clube se entendem melhor: vale de 0 a 100 e rende até 6% de chances a mais e 5% de defesa. Um time todo do mesmo clube chega a 100; um com cinco ligas diferentes fica em zero.</p>
+<p>É um bônus pequeno de propósito. Serve para dar um motivo a mais para preferir aquele zagueiro do mesmo campeonato quando os dois valem parecido — não para transformar o leilão numa caça a cromos do mesmo álbum.</p>
 
 <h3>Jogar de novo</h3>
 <p>No fim de cada partida, os dois podem pedir revanche sem refazer a sala: vem baralho novo e orçamento cheio, e o placar dos confrontos vai se acumulando. Numa série, quem chegar primeiro à metade mais um leva o título — e aí aparece a opção de começar outra série do zero.</p>
