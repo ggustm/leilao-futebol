@@ -94,7 +94,11 @@ const NIVEIS_BOT = {
                 agressao:0.88, ruido:0.12, disciplina:1.00, pausa:[500,1400]}
 };
 
-const TEMPO_ORFA = 180000, TEMPO_FIM = 1800000, TICK_BOT = 450, HOLANDES_TICK = 900;
+const TEMPO_ORFA = 180000, TEMPO_FIM = 1800000, TICK_BOT = 450;
+/* O preço percorre todo o intervalo em HOLANDES_PASSOS quedas. Com 10 quedas de
+   600 ms, nenhuma carta prende a mesa por mais de 6 segundos — o que importa
+   quando um leilão de 8 técnicos tem mais de cem cartas. */
+const HOLANDES_TICK = 600, HOLANDES_PASSOS = 10;
 
 const lg = (x,k) => 1/(1+Math.exp(-x/k));
 const clamp = (v,a,b) => Math.min(b, Math.max(a, v));
@@ -609,11 +613,16 @@ function conferir(sala){
   else if(ativos.length === 0) arrematar(sala, null, 0);
 }
 
+/* O teto acompanha o dinheiro que ainda existe na mesa, não o orçamento
+   inicial. Sem isso, com os times meio montados o preço começaria muito acima
+   do que qualquer um pode pagar e a descida viraria espera pura. */
 function tetoHolandes(sala, carta){
   const vagas = slots(sala).reduce((a,s) => a + (totalSlots(sala.t[s]) - escalados(sala.t[s])), 0);
-  const porVaga = (sala.orc * sala.nT) / Math.max(1, vagas);
+  const caixa = slots(sala).reduce((a,s) => a + sala.t[s].saldo, 0);
+  const maiorCaixa = Math.max(...slots(sala).map(s => sala.t[s].saldo));
+  const porVaga = caixa / Math.max(1, vagas);
   const q = clamp((carta.ov - 50) / 45, 0.12, 1.5);
-  return Math.max(3, Math.round(porVaga * q * 1.6));
+  return clamp(Math.round(porVaga * q * 1.6), 3, Math.max(3, maiorCaixa));
 }
 function iniciarHolandes(sala){
   if(sala.timerPreco){ clearInterval(sala.timerPreco); sala.timerPreco = null; }
@@ -621,7 +630,7 @@ function iniciarHolandes(sala){
   if(!c) return;
   sala.precoTeto = tetoHolandes(sala, c);
   sala.preco = sala.precoTeto;
-  const passo = Math.max(1, Math.round(sala.precoTeto * 0.07));
+  const passo = Math.max(1, Math.ceil(sala.precoTeto / HOLANDES_PASSOS));
   sala.timerPreco = setInterval(() => {
     if(sala.status !== "leilao" || sala.fase !== "lance"){ clearInterval(sala.timerPreco); sala.timerPreco = null; return; }
     sala.preco -= passo;
@@ -630,7 +639,7 @@ function iniciarHolandes(sala){
       clearInterval(sala.timerPreco); sala.timerPreco = null;
       setTimeout(() => {
         if(sala.status === "leilao" && sala.fase === "lance"){ arrematar(sala, null, 0); transmitir(sala); }
-      }, 1400);
+      }, 900);
     }
     transmitir(sala);
   }, HOLANDES_TICK);
