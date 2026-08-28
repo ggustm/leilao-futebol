@@ -77,6 +77,13 @@ h1 em{font-style:normal;color:var(--ouro)}
 .selo{font-size:.65rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;padding:5px 11px;border-radius:99px}
 .selo.craque{background:var(--craque);color:#241c00}.selo.mediano{background:var(--mediano);color:#00182e}
 .selo.bagre{background:var(--bagre);color:#2e0007}
+.selo.lenda{background:linear-gradient(100deg,#fff3c4,#ffd23f 45%,#e8a71c);color:#2b2000;box-shadow:0 0 16px rgba(255,210,63,.45)}
+.carta.lenda{border-color:#ffe98a;box-shadow:inset 0 0 70px rgba(255,210,63,.2),0 0 26px rgba(255,210,63,.14)}
+.li.lenda{border-left-color:#ffe98a}
+.slot.lenda{border-left-color:#ffe98a;background:rgba(255,210,63,.09)}
+.slot .lend{display:block;font-size:.61rem;color:#ffe98a;font-weight:700;letter-spacing:.08em}
+.pill.lend{background:linear-gradient(100deg,#fff3c4,#ffd23f);color:#2b2000}
+.bonuslenda{font-size:.78rem;color:#ffe98a;background:rgba(255,210,63,.09);border:1px solid rgba(255,210,63,.35);border-radius:9px;padding:8px 11px;margin-bottom:10px;line-height:1.45}
 .ovr{font-family:var(--mono);font-size:1.45rem;color:var(--ouro)}
 .lance{text-align:center;padding:14px;background:var(--noite);border-radius:12px;margin-bottom:12px}
 .lance .r{font-size:.69rem;letter-spacing:.2em;text-transform:uppercase;color:var(--fraco);margin-bottom:5px}
@@ -251,6 +258,7 @@ h1 em{font-style:normal;color:var(--ouro)}
     <div class="cnome" id="cnome">—</div>
     <div class="cclube" id="cclube"></div>
     <div class="crow"><span class="selo" id="cselo">—</span><span class="ovr" id="covr">—</span></div>
+    <div class="bonuslenda" id="cbonus" style="display:none;margin:12px 0 0"></div>
    </div>
    <div id="areaLance">
     <div class="lance"><div class="r">Lance atual</div><div class="v" id="lv">0</div><div class="d" id="ld">Ninguém deu lance</div></div>
@@ -308,6 +316,7 @@ h1 em{font-style:normal;color:var(--ouro)}
  <div style="max-width:360px;margin:22px auto 0">
   <button class="btn btn-ouro" id="btnRevanche" onclick="revanche(false)">Jogar de novo</button>
   <button class="btn btn-ouro" id="btnNovaSerie" style="display:none" onclick="revanche(true)">Começar nova série</button>
+  <button class="btn btn-fant" id="btnShare" onclick="compartilhar()">Copiar resultado para compartilhar</button>
   <button class="btn btn-fant" onclick="sair()">Sair para o menu</button>
  </div>
 </div></div>
@@ -477,9 +486,14 @@ function desenhar(){
  $("cpos").textContent=R[c.pos];
  $("cnome").textContent=c.n;
  $("cclube").textContent=c.clube?"("+c.clube+")":"";
- $("cselo").textContent=c.tier;$("cselo").className="selo "+c.tier;
+ $("cselo").textContent=c.tier==="lenda"?"lenda":c.tier;
+ $("cselo").className="selo "+c.tier;
  $("covr").textContent=c.ov+" OVR";
  $("carta").className="carta "+c.tier;
+ if(c.lenda){
+  $("cbonus").style.display="block";
+  $("cbonus").textContent="Lenda: cria chances a mais na partida, finaliza melhor e bate pênalti com sangue frio. O bônus conta até três lendas por time.";
+ } else $("cbonus").style.display="none";
 
  const escalando=E.fase==="escalar"&&E.pend;
  $("areaLance").style.display=escalando?"none":"block";
@@ -529,11 +543,13 @@ function cartao(t,souEu){
    const j=lista[i];
    linhas.push(`<div class="slot ${j?"ok "+j.tier:""}"><span class="r">${R[p]}</span><span class="v">${
     j?esc(j.nome)+(j.clube?` <span class="n">${esc(j.clube)}</span>`:"")+`<span class="n">${j.overall} OVR</span>`
+      +(j.lenda?`<span class="lend">LENDA</span>`:"")
       +(j.fora?`<span class="fora">fora de posição</span>`:""):"—"}</span></div>`);
   }
  }
  const tags=(souEu?'<span class="pill">Você</span>':"")+(t.online?"":'<span class="pill off">Offline</span>')
-  +`<span class="pill form">${esc((CFG.formacoes[t.tamanho][t.formacao]||{}).rot||t.formacao)}</span>`;
+  +`<span class="pill form">${esc((CFG.formacoes[t.tamanho][t.formacao]||{}).rot||t.formacao)}</span>`
+  +(t.lendas?`<span class="pill lend">${t.lendas} lenda${t.lendas>1?"s":""}</span>`:"");
  return `<div class="tnome">${esc(t.nome||"…")}${tags}</div>
   <div class="saldo">${t.saldo} mi</div><div class="prog">${t.escalados} de ${t.total} posições</div>
   <div class="esq">${linhas.join("")}</div>
@@ -544,28 +560,28 @@ function cartao(t,souEu){
    CAMPO ANIMADO — jogadores em movimento contínuo, sem nome
    =========================================================================== */
 const X={goleiro:7,zagueiro:20,lateral:26,volante:39,meia:50,ponta:64,centroavante:75};
-let jogadores=[],bola=null,rafId=null,pressao=0,alvoTimer=null;
+let jogadores=[],bola=null,rafId=null,posse=1,passeTimer=null,emJogo=false;
 
 function basePontos(snap,lado){
  const out=[];
  for(const p of CFG.posicoes){
-  const lista=snap.time[p]||[];
-  const n=lista.length;
+  const lista=snap.time[p]||[]; const n=lista.length;
   lista.forEach((j,i)=>{
    let y;
    if(p==="goleiro") y=31;
    else if(p==="lateral") y=(i===0?9:53);
    else y=31+(i-(n-1)/2)*(n>2?11:14);
    const bx=X[p]||40;
-   out.push({bx:lado===1?bx:100-bx, by:Math.max(7,Math.min(55,y)), lado, pos:p});
+   out.push({bx:lado===1?bx:100-bx, by:Math.max(7,Math.min(55,y)), lado, pos:p, gk:p==="goleiro"});
   });
  }
  return out;
 }
+
 function desenharCampo(){
  const r=E.res; if(!r||!r.times) return;
  const a=basePontos(r.times[1],1), b=basePontos(r.times[2],2);
- jogadores=[...a,...b].map((p,i)=>({...p,x:p.bx,y:p.by,tx:p.bx,ty:p.by,id:"j"+i}));
+ jogadores=[...a,...b].map((p,i)=>({...p,x:p.bx,y:p.by,id:"j"+i}));
  const g=[];
  for(let i=0;i<10;i++)g.push(`<rect x="${i*10}" y="0" width="10" height="62" fill="${i%2?"#0f4423":"#0d3b1e"}"/>`);
  g.push('<g stroke="rgba(255,255,255,.32)" stroke-width=".4" fill="none">'+
@@ -576,78 +592,124 @@ function desenharCampo(){
   '<path d="M13 24 A 8 8 0 0 1 13 38"/><path d="M87 24 A 8 8 0 0 0 87 38"/></g>');
  g.push('<g stroke="rgba(255,255,255,.75)" stroke-width=".7" fill="none">'+
   '<rect x="0" y="26" width="2" height="10"/><rect x="98" y="26" width="2" height="10"/></g>');
- jogadores.forEach(p=>{
-  g.push(`<circle id="${p.id}" cx="${p.bx}" cy="${p.by}" r="1.9" fill="${p.lado===1?"#ffd23f":"#00d4ff"}" stroke="rgba(0,0,0,.45)" stroke-width=".35"/>`);
- });
- g.push('<circle id="bolaSvg" cx="50" cy="31" r="1.25" fill="#fff" stroke="#000" stroke-width=".3"/>');
+ jogadores.forEach(p=>g.push(
+  `<circle id="${p.id}" cx="${p.bx}" cy="${p.by}" r="1.9" fill="${p.lado===1?"#ffd23f":"#00d4ff"}" stroke="rgba(0,0,0,.45)" stroke-width=".35"/>`));
+ g.push('<circle id="bolaSvg" cx="50" cy="31" r="1.25" fill="#fff" stroke="#000" stroke-width=".35"/>');
  g.push('<text id="flashSvg" x="50" y="35" font-size="10" fill="#ffd23f" text-anchor="middle" font-family="Anton,sans-serif" opacity="0" style="pointer-events:none"></text>');
  $("campo").innerHTML=g.join("");
- bola={x:50,y:31,tx:50,ty:31};
- pressao=0;
- novosAlvos();
- if(alvoTimer)clearInterval(alvoTimer);
- alvoTimer=setInterval(novosAlvos,620);
+ bola={x:50,y:31,tx:50,ty:31,vel:0.13};
+ posse=Math.random()<0.5?1:2; emJogo=true;
  if(!rafId)rafId=requestAnimationFrame(passoCampo);
+ agendarPasse();
 }
-function novosAlvos(){
- // pressão empurra o bloco inteiro na direção do ataque e comprime o adversário
- for(const p of jogadores){
-  const meu=p.lado===1?1:-1;
-  const avanco=pressao*10*(p.lado===1?1:-1)*(p.pos==="goleiro"?0.25:1);
-  p.tx=Math.max(4,Math.min(96,p.bx+avanco*meu*meu+(Math.random()-0.5)*5));
-  p.ty=Math.max(5,Math.min(57,p.by+(Math.random()-0.5)*7));
- }
- pressao*=0.55;
+
+/* A bola circula entre os jogadores do time que tem a posse. Cada passe escolhe
+   um companheiro, com viés para quem está mais à frente. De vez em quando o
+   adversário intercepta e a posse vira. */
+function agendarPasse(){
+ if(passeTimer)clearTimeout(passeTimer);
+ if(!emJogo)return;
+ const base=760*VEL[velocidade];
+ passeTimer=setTimeout(()=>{ passe(); agendarPasse(); }, base*(0.7+Math.random()*0.6));
 }
+function passe(){
+ if(!bola||!jogadores.length)return;
+ const meus=jogadores.filter(p=>p.lado===posse&&!p.gk);
+ if(!meus.length)return;
+ const frente=posse===1?1:-1;
+ // peso maior para quem está adiante da bola, para a jogada progredir
+ const cand=meus.map(p=>{
+  const avanco=(p.x-bola.x)*frente;
+  return {p, w: Math.max(0.25, 1.4+avanco*0.07)};
+ });
+ const tot=cand.reduce((s,c)=>s+c.w,0);
+ let r=Math.random()*tot, alvo=cand[cand.length-1].p;
+ for(const c of cand){ if(r<c.w){alvo=c.p;break;} r-=c.w; }
+ bola.tx=Math.max(4,Math.min(96,alvo.x+(Math.random()-0.5)*4));
+ bola.ty=Math.max(5,Math.min(57,alvo.y+(Math.random()-0.5)*4));
+ bola.vel=0.13;
+ if(Math.random()<0.22) posse=outro(posse);            // roubada no meio
+}
+
 function passoCampo(){
- for(const p of jogadores){
-  p.x+=(p.tx-p.x)*0.07; p.y+=(p.ty-p.y)*0.07;
-  const el=document.getElementById(p.id);
-  if(el){el.setAttribute("cx",p.x.toFixed(2));el.setAttribute("cy",p.y.toFixed(2));}
- }
  if(bola){
-  bola.x+=(bola.tx-bola.x)*0.14; bola.y+=(bola.ty-bola.y)*0.14;
+  bola.x+=(bola.tx-bola.x)*bola.vel;
+  bola.y+=(bola.ty-bola.y)*bola.vel;
   const el=document.getElementById("bolaSvg");
   if(el){el.setAttribute("cx",bola.x.toFixed(2));el.setAttribute("cy",bola.y.toFixed(2));}
  }
+ if(bola&&jogadores.length){
+  // os dois times deslizam na direção da bola; os mais próximos disputam de fato
+  const dx=(bola.x-50)*0.42, dy=(bola.y-31)*0.30;
+  for(const lado of [1,2]){
+   const meus=jogadores.filter(p=>p.lado===lado&&!p.gk);
+   const perto=meus.map(p=>({p,d:Math.hypot(p.bx+dx-bola.x,p.by+dy-bola.y)}))
+                   .sort((a,b)=>a.d-b.d).slice(0,2).map(o=>o.p);
+   for(const p of meus){
+    let tx=p.bx+dx, ty=p.by+dy;
+    if(perto.includes(p)){ tx+=(bola.x-tx)*0.55; ty+=(bola.y-ty)*0.55; }
+    p.tx=Math.max(4,Math.min(96,tx));
+    p.ty=Math.max(5,Math.min(57,ty));
+   }
+  }
+  for(const p of jogadores.filter(p=>p.gk)){
+   p.tx=p.bx+Math.max(-5,Math.min(5,(bola.x-p.bx)*0.08));
+   p.ty=31+Math.max(-9,Math.min(9,(bola.y-31)*0.45));
+  }
+ }
+ for(const p of jogadores){
+  p.x+=((p.tx||p.bx)-p.x)*0.09;
+  p.y+=((p.ty||p.by)-p.y)*0.09;
+  const el=document.getElementById(p.id);
+  if(el){el.setAttribute("cx",p.x.toFixed(2));el.setAttribute("cy",p.y.toFixed(2));}
+ }
  rafId=requestAnimationFrame(passoCampo);
 }
+
 function pararCampo(){
+ emJogo=false;
  if(rafId){cancelAnimationFrame(rafId);rafId=null;}
- if(alvoTimer){clearInterval(alvoTimer);alvoTimer=null;}
+ if(passeTimer){clearTimeout(passeTimer);passeTimer=null;}
  jogadores=[];bola=null;
 }
+
+/* Um evento narrado assume o controle da bola: quem finalizou passa a ter a posse,
+   a bola vai para a área adversária e o desfecho define para onde ela sai. */
 function lanceNoCampo(ev){
  if(!bola)return;
- const dir=ev.time===1?1:-1;
- pressao=dir;
- let x=50;
- if(ev.tipo==="gol") x=ev.time===1?97:3;
- else if(ev.tipo==="defesa") x=ev.time===1?90:10;
- else if(ev.tipo==="perdida") x=ev.time===1?84:16;
- bola.tx=x; bola.ty=14+Math.random()*34;
- novosAlvos();
- if(ev.tipo==="gol")flash("GOL!");
+ posse=ev.time;
+ const gol=ev.time===1?100:0, sinal=ev.time===1?1:-1;
+ bola.vel=0.30;
+ if(ev.tipo==="gol"){
+  bola.tx=gol-sinal*1.2; bola.ty=27+Math.random()*8;
+  flash("GOL!");
+  setTimeout(()=>{ if(!bola)return; bola.vel=0.10; bola.tx=50; bola.ty=31; posse=outro(ev.time); },
+    Math.max(500,1100*VEL[velocidade]));
+ } else if(ev.tipo==="defesa"){
+  bola.tx=gol-sinal*8; bola.ty=24+Math.random()*14;
+  setTimeout(()=>{ posse=outro(ev.time); },Math.max(250,600*VEL[velocidade]));
+ } else {
+  bola.tx=gol-sinal*2; bola.ty=Math.random()<0.5?4:58;
+  setTimeout(()=>{ posse=outro(ev.time); },Math.max(250,600*VEL[velocidade]));
+ }
 }
+
 function penaltiNoCampo(ev){
  if(!bola)return;
- const dir=ev.time===1?1:-1;
- bola.x=ev.time===1?88:12; bola.y=31;
- bola.tx=ev.resultado==="gol"?(ev.time===1?98:2)
-        :ev.resultado==="defesa"?(ev.time===1?95:5)
-        :ev.resultado==="trave"?(ev.time===1?97:3):(ev.time===1?99:1);
- bola.ty=ev.resultado==="fora"?(Math.random()<0.5?8:54):24+Math.random()*14;
- pressao=dir; novosAlvos();
- if(ev.resultado==="gol")flash("GOL!");
- else if(ev.resultado==="defesa")flash("DEFENDEU!");
- else if(ev.resultado==="trave")flash("NA TRAVE!");
- else flash("PRA FORA!");
+ posse=ev.time;
+ const gol=ev.time===1?100:0, sinal=ev.time===1?1:-1;
+ bola.x=gol-sinal*12; bola.y=31; bola.vel=0.34;
+ if(ev.resultado==="gol"){ bola.tx=gol-sinal*1; bola.ty=26+Math.random()*10; flash("GOL!"); }
+ else if(ev.resultado==="defesa"){ bola.tx=gol-sinal*6; bola.ty=25+Math.random()*12; flash("DEFENDEU!"); }
+ else if(ev.resultado==="trave"){ bola.tx=gol-sinal*3; bola.ty=Math.random()<0.5?25:37; flash("NA TRAVE!"); }
+ else { bola.tx=gol-sinal*1; bola.ty=Math.random()<0.5?6:56; flash("PRA FORA!"); }
 }
+
 function flash(t){
  const f=document.getElementById("flashSvg"); if(!f)return;
  f.textContent=t; f.setAttribute("opacity","1");
  clearTimeout(window._fl);
- window._fl=setTimeout(()=>f.setAttribute("opacity","0"),Math.max(500,900*VEL[velocidade]));
+ window._fl=setTimeout(()=>f.setAttribute("opacity","0"),Math.max(450,900*VEL[velocidade]));
 }
 
 /* ---------- PARTIDA ---------- */
@@ -775,6 +837,35 @@ function fimDeJogo(forcado){
   return `<div class="tec ${meuSlot===k?"eu":""}">${cartao(t,meuSlot===k)}</div>`;}).join("");
 }
 
+/* ---------- CARTÃO COMPARTILHÁVEL ---------- */
+function compartilhar(){
+ const r=E.res,R=CFG.rotulos;
+ const L=[];
+ L.push("⚽ LEILÃO DO FUTEBOL GR");
+ if(r.wo) L.push(`${E.t[r.venc?r.venc:1].nome} venceu por W.O.`);
+ else{
+  L.push(`${E.t[1].nome} ${r.g1} x ${r.g2} ${E.t[2].nome}`);
+  L.push(`Decidido no ${r.decidido}${r.pen?` (pênaltis ${r.pen.p1} x ${r.pen.p2})`:""}`);
+ }
+ const s=r.serie||{};
+ if(s.total>1)L.push(`Melhor de ${s.total} — ${s.vitorias[1]} a ${s.vitorias[2]}`);
+ L.push("");
+ for(const k of [1,2]){
+  const t=r.times[k];
+  const fr=(CFG.formacoes[t.tamanho]||{})[t.formacao];
+  L.push(`— ${t.nome.toUpperCase()} · ${(fr&&fr.rot)||t.formacao} · overall médio ${t.media}${t.lendas?` · ${t.lendas} lenda${t.lendas>1?"s":""}`:""}`);
+  for(const p of CFG.posicoes) for(const j of (t.time[p]||[]))
+   L.push(`   ${R[p].slice(0,3).toUpperCase()} ${j.nome}${j.clube?` (${j.clube})`:""} ${j.overall}${j.lenda?" ★":""}`);
+  L.push(`   caixa: ${t.saldo} mi restantes de ${E.orc}`);
+  L.push("");
+ }
+ const txt=L.join("\n");
+ navigator.clipboard.writeText(txt)
+  .then(()=>{$("btnShare").textContent="Copiado. Cole no WhatsApp";})
+  .catch(()=>{$("btnShare").textContent="Não consegui copiar";});
+ setTimeout(()=>{$("btnShare").textContent="Copiar resultado para compartilhar";},2600);
+}
+
 /* ---------- GUIA ---------- */
 function escreverGuia(){
  $("guiaTexto").innerHTML=`
@@ -826,6 +917,12 @@ function escreverGuia(){
 <li><strong>Formato</strong> — partida única ou melhor de 3, 5 ou 7.</li>
 <li><strong>Listas de jogadores</strong> — de onde vêm as cartas.</li>
 </ul>
+
+<h3>As lendas</h3>
+<p>Quando a lista de lendas está no jogo, elas aparecem como categoria própria, com moldura dourada. Não se dividem em craque, mediano e bagre — são todas grandes jogadores, com overall de 85 a 99.</p>
+<p>Lenda em campo dá <strong>vantagem de classe</strong>: cria chances a mais para o time, finaliza com mais frieza e bate pênalti melhor. O bônus conta até <strong>três lendas</strong>; da quarta em diante não soma mais, para nenhum time virar seleção de todos os tempos invencível.</p>
+<p>A vantagem é real mas contida. Nos testes, um time com uma lenda vence 54% contra um adversário de mesmo overall; com três, 64%. Seis pontos de overall a mais no adversário já anulam o efeito de três lendas. O elenco inteiro continua decidindo — a lenda inclina, não resolve.</p>
+<p>Na prática, isso faz a lenda valer uma briga cara no leilão. E é aí que está a graça: quem gasta metade do caixa em Pelé precisa montar o resto do time com o que sobrou.</p>
 
 <h3>Categorias e overall</h3>
 <p>Craque, mediano e bagre indicam o patamar do jogador dentro da lista de onde ele veio. O overall é a régua absoluta, e é ele que decide a partida. Um craque de 92 e um craque de 74 são os dois craques — de campeonatos muito diferentes. Misturar listas de portes diferentes cria armadilha, e é de propósito.</p>`;
