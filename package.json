@@ -1,6 +1,6 @@
 {
-  "name": "leilao-de-futebol",
-  "version": "3.0.0",
+  "name": "leilao-do-futebol-gr",
+  "version": "4.0.0",
   "private": true,
   "description": "Leilao de futebol — multiplayer para dois tecnicos",
   "main": "servidor.js",

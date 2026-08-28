@@ -1,8 +1,8 @@
 'use strict';
 
 /* ===========================================================================
-   LEILÃO DE FUTEBOL — SERVIDOR
-   Todas as regras rodam aqui. O navegador só manda intenções e desenha.
+   LEILÃO DO FUTEBOL GR — SERVIDOR
+   Todas as regras vivem aqui. O navegador só manda intenções e desenha.
    =========================================================================== */
 
 const express = require('express');
@@ -10,100 +10,191 @@ const http    = require('http');
 const os      = require('os');
 const path    = require('path');
 const { Server } = require('socket.io');
+const { ELENCO } = require('./elenco.js');
 
 const PORTA = process.env.PORT || 3000;
 const app = express();
 const servidor = http.createServer(app);
 const io = new Server(servidor, { cors: { origin: '*' } });
-
 app.use(express.static(path.join(__dirname, 'public')));
 app.get('/saude', (_, res) => res.send('ok'));
 
 /* ===========================================================================
-   ELENCO — 150 jogadores. Para editar o jogo, mexa só aqui.
+   POSIÇÕES E FORMAÇÕES
    =========================================================================== */
-const ELENCO={"goleiro":{"craque":[["Lev Yashin",96],["Gianluigi Buffon",95],["Manuel Neuer",94],["Iker Casillas",93],["Dino Zoff",92],["Oliver Kahn",92],["Peter Schmeichel",91],["Gordon Banks",91],["Alisson Becker",90],["Rogério Ceni",89]],"mediano":[["Marc-André ter Stegen",86],["Emiliano Martínez",85],["Ederson",84],["Wojciech Szczesny",83],["Cláudio Taffarel",83],["Yann Sommer",81],["Cássio",81],["Fábio",80],["Rui Patrício",79],["Wéverton",78]],"bagre":[["Vanderlei",68],["Marcelo Lomba",66],["Muriel",65],["Ivan",64],["Douglas Friedrich",63],["Renan Ribeiro",63],["Loris Karius",62],["Jandrei",62],["Alex Muralha",58],["Sidão",57]]},"zagueiro":{"craque":[["Franz Beckenbauer",96],["Paolo Maldini",95],["Franco Baresi",94],["Fabio Cannavaro",93],["Alessandro Nesta",92],["Sergio Ramos",92],["Virgil van Dijk",92],["Thiago Silva",90],["Marquinhos",89],["Lúcio",89]],"mediano":[["Rúben Dias",87],["Aldair",86],["William Saliba",85],["Gabriel Magalhães",84],["Éder Militão",84],["Miranda",82],["Gustavo Gómez",82],["David Luiz",81],["Léo Ortiz",78],["Harry Maguire",77]],"bagre":[["Fabrício Bruno",71],["Léo Pereira",71],["Vitão",70],["Manoel",68],["Wallace",67],["Anderson Martins",66],["Digão",65],["Robert Renan",64],["Werley",63],["Paulão",62]]},"meia":{"craque":[["Diego Maradona",98],["Zinedine Zidane",96],["Zico",94],["Michel Platini",94],["Andrés Iniesta",93],["Xavi Hernández",93],["Sócrates",92],["Luka Modric",92],["Kevin De Bruyne",92],["Rivelino",91]],"mediano":[["Giorgian De Arrascaeta",85],["Philippe Coutinho",84],["Oscar",83],["Lucas Paquetá",82],["Renato Augusto",82],["James Rodríguez",82],["Raphael Veiga",81],["Everton Ribeiro",81],["Paulo Henrique Ganso",78],["Gustavo Scarpa",78]],"bagre":[["Jean Lucas",70],["Wesley",68],["Pepê",68],["Gustavo Mosquito",67],["Nathan",66],["Lucas Lima",66],["Luan",65],["Carlos Eduardo",64],["Matheus Fernandes",64],["Thonny Anderson",62]]},"ponta":{"craque":[["Lionel Messi",99],["Garrincha",97],["Cristiano Ronaldo",96],["Ronaldinho Gaúcho",95],["Kylian Mbappé",94],["George Best",94],["Neymar Jr",92],["Jairzinho",92],["Arjen Robben",91],["Vinícius Júnior",90]],"mediano":[["Raphinha",87],["Ángel Di María",86],["Bukayo Saka",86],["Rodrygo",85],["Sadio Mané",85],["Luís Nani",82],["Willian",82],["Douglas Costa",81],["Everton Cebolinha",78],["Antony",76]],"bagre":[["Michael",70],["Vitinho",68],["Jean Pyerre",68],["Yony González",66],["Berrío",64],["Marrony",63],["Negueba",62],["Chiquinho",62],["Wesley Natã",61],["Lulinha",60]]},"centroavante":{"craque":[["Pelé",99],["Ronaldo Fenômeno",97],["Alfredo Di Stéfano",96],["Johan Cruyff",96],["Romário",95],["Marco van Basten",94],["Gerd Müller",94],["Erling Haaland",93],["Thierry Henry",93],["Robert Lewandowski",92]],"mediano":[["Harry Kane",87],["Karim Benzema",87],["Luis Suárez",86],["Victor Osimhen",85],["Hulk",84],["Pedro",83],["Diego Costa",82],["Gabriel Barbosa",82],["Richarlison",78],["Enner Valencia",77]],"bagre":[["Alexandre Pato",71],["Miguel Borja",71],["Deyverson",70],["Wellington Paulista",70],["Willian Bigode",68],["Jô",66],["Pablo",66],["Kayke",64],["Bruno Rodrigues",62],["Ribamar",58]]}};
-
-const POS = ["goleiro","zagueiro","meia","ponta","centroavante"];
-const ROT = {goleiro:"Goleiro",zagueiro:"Zagueiro",meia:"Meia",ponta:"Ponta",centroavante:"Centroavante"};
+const POS = ["goleiro","zagueiro","lateral","volante","meia","ponta","centroavante"];
+const ROT = {goleiro:"Goleiro", zagueiro:"Zagueiro", lateral:"Lateral", volante:"Volante",
+             meia:"Meia", ponta:"Ponta", centroavante:"Centroavante"};
 const TIERS = ["craque","mediano","bagre"];
 
-const PEN_GK    = {1:45, 2:55, 3:65, 4:75};
-const PEN_LINHA = {1:12, 2:28, 3:48};
+// Grupos usados na fórmula de dimensionamento do baralho
+const GRUPO = {goleiro:"goleiro", zagueiro:"defesa", lateral:"defesa",
+               volante:"meio", meia:"meio", ponta:"ataque", centroavante:"ataque"};
+const FOLGA_GRUPO = {goleiro:2, defesa:4, meio:4, ataque:4};
 
-const PESO_ATQ = {centroavante:1.00, ponta:0.85, meia:0.62, zagueiro:0.18, goleiro:0};
-const PESO_DEF = {zagueiro:1.00, meia:0.45, ponta:0.14, centroavante:0.05, goleiro:0};
+const FORMACOES = {
+  5: {
+    "1-1-1-1-1": {rot:"Clássica",  desc:"Um de cada. O time mais equilibrado possível.",
+                  slots:{goleiro:1, zagueiro:1, meia:1, ponta:1, centroavante:1}},
+    "2-1-1":     {rot:"Retranca",  desc:"Dois zagueiros e um volante. Sofre menos, cria menos.",
+                  slots:{goleiro:1, zagueiro:2, volante:1, centroavante:1}},
+    "1-1-2":     {rot:"Dois na área", desc:"Dois centroavantes. Aposta tudo no ataque.",
+                  slots:{goleiro:1, zagueiro:1, meia:1, centroavante:2}}
+  },
+  7: {
+    "2-3-1": {rot:"2-3-1", desc:"Meio-campo povoado, um homem na frente.",
+              slots:{goleiro:1, zagueiro:2, volante:1, meia:1, ponta:1, centroavante:1}},
+    "3-2-1": {rot:"3-2-1", desc:"Defesa de três com lateral. Sólida atrás.",
+              slots:{goleiro:1, zagueiro:2, lateral:1, volante:1, meia:1, centroavante:1}},
+    "2-2-2": {rot:"2-2-2", desc:"Dois atacantes. Troca segurança por gol.",
+              slots:{goleiro:1, zagueiro:2, volante:1, meia:1, centroavante:2}}
+  },
+  11: {
+    "4-4-2": {rot:"4-4-2", desc:"Duas linhas de quatro e dupla de ataque. O clássico.",
+              slots:{goleiro:1, lateral:2, zagueiro:2, volante:2, meia:2, centroavante:2}},
+    "4-3-3": {rot:"4-3-3", desc:"Dois pontas abertos. Ataque largo e móvel.",
+              slots:{goleiro:1, lateral:2, zagueiro:2, volante:1, meia:2, ponta:2, centroavante:1}},
+    "3-5-2": {rot:"3-5-2", desc:"Três zagueiros e alas subindo. Domina o meio.",
+              slots:{goleiro:1, lateral:2, zagueiro:3, volante:2, meia:1, centroavante:2}}
+  }
+};
+
+/* ===========================================================================
+   PARÂMETROS DE JOGO
+   =========================================================================== */
+const PEN_GK    = {1:45, 2:55, 3:62, 4:68, 5:73, 6:78};
+const PEN_LINHA = {1:10, 2:22, 3:34, 4:46, 5:56, 6:64};
+const ORDEM_PEN = ["goleiro","zagueiro","lateral","volante","meia","ponta","centroavante"];
+
+const PESO_ATQ = {centroavante:1.00, ponta:0.85, meia:0.62, volante:0.30, lateral:0.25, zagueiro:0.15, goleiro:0};
+const PESO_DEF = {zagueiro:1.00, volante:0.70, lateral:0.65, meia:0.30, ponta:0.10, centroavante:0.05, goleiro:0};
 
 const ESTILOS = {
-  ofensivo:    {rot:"Ofensivo",    chances:1.32, defesa:0.80},
-  equilibrado: {rot:"Equilibrado", chances:1.00, defesa:1.00},
-  defensivo:   {rot:"Defensivo",   chances:0.74, defesa:1.22}
+  ofensivo:    {rot:"Ofensivo",    desc:"Cria muito mais chances e deixa a defesa exposta.", chances:1.32, defesa:0.80},
+  equilibrado: {rot:"Equilibrado", desc:"Sem bônus e sem risco. O time rende o que o elenco vale.", chances:1.00, defesa:1.00},
+  defensivo:   {rot:"Defensivo",   desc:"Cria menos, mas o goleiro rende mais. Antídoto do ofensivo.", chances:0.74, defesa:1.22}
 };
 
 const P = {base:5.0, amp:1.20, k:14, convA:0.23, convB:0.22, convK:15, defA:0.22, defB:0.38, defK:14};
 
-const TEMPO_ORFA = 120000;   // sala sem ninguém morre em 2 min
-const TEMPO_FIM  = 900000;   // sala encerrada morre em 15 min
+const TEMPO_ORFA = 180000;
+const TEMPO_FIM  = 1800000;
 
 const lg    = (x,k) => 1/(1+Math.exp(-x/k));
 const clamp = (v,a,b) => Math.min(b, Math.max(a, v));
 const outro = s => (s === 1 ? 2 : 1);
 
 /* ===========================================================================
-   BARALHO
+   ELENCO E LIGAS
    =========================================================================== */
+function ligasDisponiveis(){
+  const set = new Set();
+  for(const p of POS) for(const t of TIERS) for(const j of (ELENCO[p]?.[t] || [])) set.add(j[2]);
+  return [...set];
+}
+const LIGAS_ROT = {lendas:"Lendas do futebol", ativos:"Jogadores em atividade",
+  "premier-league":"Premier League", "la-liga":"La Liga", "serie-a-italia":"Serie A (Itália)",
+  "bundesliga":"Bundesliga", "ligue-1":"Ligue 1", "brasileirao-a":"Brasileirão Série A",
+  "brasileirao-b":"Brasileirão Série B"};
+
+function poolDe(pos, tier, ligas){
+  const l = ELENCO[pos]?.[tier] || [];
+  if(!ligas || !ligas.length) return l;
+  return l.filter(j => ligas.includes(j[2]));
+}
+
+/* ===========================================================================
+   BARALHO — dimensionado pela fórmula: necessários + folga do grupo
+   =========================================================================== */
+function necessariosPorPosicao(tecnicos){
+  const nec = {};
+  for(const p of POS) nec[p] = 0;
+  for(const t of tecnicos){
+    const f = FORMACOES[t.tamanho][t.formacao];
+    for(const [p, n] of Object.entries(f.slots)) nec[p] += n;
+  }
+  return nec;
+}
+
+function tamanhoBaralho(tecnicos){
+  const nec = necessariosPorPosicao(tecnicos);
+  const porGrupo = {};                       // quantas posições ativas em cada grupo
+  for(const p of POS) if(nec[p] > 0) porGrupo[GRUPO[p]] = (porGrupo[GRUPO[p]] || 0) + 1;
+  const alvo = {};
+  for(const p of POS){
+    if(nec[p] === 0){ alvo[p] = 0; continue; }
+    const g = GRUPO[p];
+    alvo[p] = nec[p] + Math.ceil(FOLGA_GRUPO[g] / porGrupo[g]);
+  }
+  return alvo;
+}
+
 function sorteiaTier(){
   const r = Math.random();
   return r < 1/3 ? "craque" : r > 2/3 ? "bagre" : "mediano";
 }
 
-function montarBaralho(){
+function montarBaralho(tecnicos, ligas){
+  const alvo = tamanhoBaralho(tecnicos);
   const usados = new Set(), baralho = [];
   for(const pos of POS){
-    for(let i=0;i<3;i++){
+    for(let i = 0; i < alvo[pos]; i++){
       let c = null;
-      for(let t=0;t<60 && !c;t++){
-        const tier = sorteiaTier(), lista = ELENCO[pos][tier];
-        const j = lista[Math.floor(Math.random()*lista.length)];
-        if(!usados.has(j[0])) c = {n:j[0], ov:j[1], tier, pos};
+      for(let t = 0; t < 80 && !c; t++){
+        const tier = sorteiaTier();
+        const l = poolDe(pos, tier, ligas);
+        if(!l.length) continue;
+        const j = l[Math.floor(Math.random()*l.length)];
+        if(!usados.has(j[0])) c = {n:j[0], ov:j[1], liga:j[2], clube:j[3] || null, tier, pos};
       }
-      if(!c) for(const tier of TIERS){
-        const livre = ELENCO[pos][tier].find(j => !usados.has(j[0]));
-        if(livre){ c = {n:livre[0], ov:livre[1], tier, pos}; break; }
+      if(!c){                                  // varre todas as categorias
+        for(const tier of TIERS){
+          const livre = poolDe(pos, tier, ligas).find(j => !usados.has(j[0]));
+          if(livre){ c = {n:livre[0], ov:livre[1], liga:livre[2], clube:livre[3] || null, tier, pos}; break; }
+        }
       }
-      if(c){ usados.add(c.n); baralho.push(c); }
+      if(!c) continue;                         // pool esgotado: baralho sai menor
+      usados.add(c.n); baralho.push(c);
     }
   }
-  for(let i=baralho.length-1;i>0;i--){
+  for(let i = baralho.length-1; i > 0; i--){
     const j = Math.floor(Math.random()*(i+1));
     [baralho[i], baralho[j]] = [baralho[j], baralho[i]];
   }
   return baralho;
 }
 
-const distancia = (a,b) => Math.abs(POS.indexOf(a) - POS.indexOf(b));
-
+const distancia = (a,b) => Math.abs(ORDEM_PEN.indexOf(a) - ORDEM_PEN.indexOf(b));
 function penalidade(de, para){
   if(de === para) return 0;
   const d = distancia(de, para);
   return (de === "goleiro" || para === "goleiro") ? PEN_GK[d] : PEN_LINHA[d];
 }
 
+function vagasLivres(tec){
+  const f = FORMACOES[tec.tamanho][tec.formacao].slots;
+  return POS.filter(p => (f[p] || 0) > (tec.time[p]?.length || 0));
+}
 function opcoes(tec, carta){
-  return POS.filter(p => !tec.time[p])
+  return vagasLivres(tec)
     .map(p => ({pos:p, ov: Math.max(15, carta.ov - penalidade(carta.pos, p)), d: distancia(carta.pos, p)}))
     .sort((a,b) => b.ov - a.ov);
 }
-
-const completo = t => Object.keys(t.time).length >= 5;
-const media = t => { const v = Object.values(t.time).map(j=>j.overall); return v.length ? v.reduce((a,b)=>a+b,0)/v.length : 0; };
+const totalSlots = tec => Object.values(FORMACOES[tec.tamanho][tec.formacao].slots).reduce((a,b)=>a+b,0);
+const escalados  = tec => POS.reduce((s,p) => s + (tec.time[p]?.length || 0), 0);
+const completo   = tec => escalados(tec) >= totalSlots(tec);
+function todosJogadores(tec){ return POS.flatMap(p => tec.time[p] || []); }
+function media(tec){
+  const v = todosJogadores(tec).map(j => j.overall);
+  return v.length ? v.reduce((a,b)=>a+b,0)/v.length : 0;
+}
 
 /* ===========================================================================
    MOTOR DA PARTIDA
    =========================================================================== */
-function forca(time, pesos){
-  let s=0, w=0;
-  for(const p of POS){ const j = time[p]; if(!j) continue; s += j.overall*pesos[p]; w += pesos[p]; }
+function forca(tec, pesos){
+  let s = 0, w = 0;
+  for(const p of POS) for(const j of (tec.time[p] || [])){ s += j.overall*pesos[p]; w += pesos[p]; }
   return w ? s/w : 40;
 }
 const atq = t => forca(t, PESO_ATQ);
@@ -114,19 +205,19 @@ function qtdChances(a, d, meu, adv){
   const b = P.base * f * ESTILOS[meu].chances * (2 - ESTILOS[adv].defesa);
   return Math.max(1, Math.round(b + (Math.random()-0.5)*3));
 }
-
-function sorteiaAtacante(time){
-  const c = POS.filter(p => p!=="goleiro" && time[p])
-    .map(p => ({j:time[p], w: PESO_ATQ[p]*(0.5 + time[p].overall/110)}));
+function sorteiaAtacante(tec){
+  const c = [];
+  for(const p of POS){ if(p === "goleiro") continue;
+    for(const j of (tec.time[p] || [])) c.push({j, w: PESO_ATQ[p]*(0.5 + j.overall/110)}); }
   const t = c.reduce((s,x)=>s+x.w, 0);
   if(!t) return null;
   let r = Math.random()*t;
   for(const x of c){ if(r < x.w) return x.j; r -= x.w; }
   return c[c.length-1].j;
 }
-
-const conversao = ov => P.convA + P.convB*lg(ov-76, P.convK);
-const defender  = (gk, at, adv) => clamp((P.defA + P.defB*lg(gk-at, P.defK)) * ESTILOS[adv].defesa, 0.12, 0.70);
+const goleiroDe  = tec => (tec.time.goleiro || [])[0] || null;
+const conversao  = ov => P.convA + P.convB*lg(ov-76, P.convK);
+const defender   = (gk, at, adv) => clamp((P.defA + P.defB*lg(gk-at, P.defK)) * ESTILOS[adv].defesa, 0.12, 0.70);
 
 const PERDIDAS = [
   a => `${a} chuta cruzado e a bola sai raspando a trave`,
@@ -137,8 +228,8 @@ const PERDIDAS = [
   a => `${a} cai na área pedindo pênalti e o árbitro manda seguir`
 ];
 
-function umLance(at, timeAdv, nA, nD, estAdv, min){
-  const gk = timeAdv.goleiro, gkOv = gk ? gk.overall : 45;
+function umLance(at, tecAdv, nA, nD, estAdv, min){
+  const gk = goleiroDe(tecAdv), gkOv = gk ? gk.overall : 45;
   if(Math.random() >= conversao(at.overall))
     return {min, gol:false, tipo:"perdida", txt:`${PERDIDAS[Math.floor(Math.random()*PERDIDAS.length)](at.nome)} — ${nA}`};
   if(Math.random() < defender(gkOv, at.overall, estAdv))
@@ -150,30 +241,27 @@ function umLance(at, timeAdv, nA, nD, estAdv, min){
 
 function periodo(sala, de, ate, fator){
   const t1 = sala.t[1], t2 = sala.t[2], e1 = t1.estilo, e2 = t2.estilo;
-  const ev = []; let g1=0, g2=0;
-  const c1 = Math.round(qtdChances(atq(t1.time), def(t2.time), e1, e2) * fator);
-  const c2 = Math.round(qtdChances(atq(t2.time), def(t1.time), e2, e1) * fator);
+  const ev = []; let g1 = 0, g2 = 0;
+  const c1 = Math.round(qtdChances(atq(t1), def(t2), e1, e2) * fator);
+  const c2 = Math.round(qtdChances(atq(t2), def(t1), e2, e1) * fator);
   const faixa = ate - de;
-  for(let i=0;i<c1;i++){
-    const a = sorteiaAtacante(t1.time); if(!a) break;
-    const l = umLance(a, t2.time, t1.nome, t2.nome, e2, de + Math.floor(Math.random()*faixa) + 1);
-    l.time = 1; if(l.gol) g1++; ev.push(l);
-  }
-  for(let i=0;i<c2;i++){
-    const a = sorteiaAtacante(t2.time); if(!a) break;
-    const l = umLance(a, t1.time, t2.nome, t1.nome, e1, de + Math.floor(Math.random()*faixa) + 1);
-    l.time = 2; if(l.gol) g2++; ev.push(l);
-  }
+  for(let i=0;i<c1;i++){ const a = sorteiaAtacante(t1); if(!a) break;
+    const l = umLance(a, t2, t1.nome, t2.nome, e2, de + Math.floor(Math.random()*faixa) + 1);
+    l.time = 1; if(l.gol) g1++; ev.push(l); }
+  for(let i=0;i<c2;i++){ const a = sorteiaAtacante(t2); if(!a) break;
+    const l = umLance(a, t1, t2.nome, t1.nome, e1, de + Math.floor(Math.random()*faixa) + 1);
+    l.time = 2; if(l.gol) g2++; ev.push(l); }
   return {ev: ev.sort((a,b)=>a.min-b.min), g1, g2};
 }
 
-const cobradores = time => POS.filter(p => p!=="goleiro" && time[p]).map(p => time[p]).sort((a,b)=>b.overall-a.overall);
-
+function cobradores(tec){
+  return POS.filter(p => p !== "goleiro").flatMap(p => tec.time[p] || []).sort((a,b)=>b.overall-a.overall);
+}
 function penaltis(sala){
   const t1 = sala.t[1], t2 = sala.t[2];
-  const c1 = cobradores(t1.time), c2 = cobradores(t2.time);
-  const gk1 = t1.time.goleiro, gk2 = t2.time.goleiro, ev = [];
-  let p1=0, p2=0;
+  const c1 = cobradores(t1), c2 = cobradores(t2);
+  const gk1 = goleiroDe(t1), gk2 = goleiroDe(t2), ev = [];
+  let p1 = 0, p2 = 0;
   const bate = (b, gk, nome, time) => {
     const gkOv = gk ? gk.overall : 45;
     const fez = Math.random() < clamp(0.60 + 0.26*lg(b.overall-gkOv, 14), 0.48, 0.92);
@@ -181,12 +269,13 @@ function penaltis(sala){
                                         : `${b.nome} (${nome}) para em ${gk ? gk.nome : "o goleiro"}`});
     return fez;
   };
+  if(!c1.length || !c2.length) return {ev, p1: c1.length?1:0, p2: c2.length?1:0};
   for(let r=0;r<5;r++){
     if(bate(c1[r % c1.length], gk2, t1.nome, 1)) p1++;
     if(bate(c2[r % c2.length], gk1, t2.nome, 2)) p2++;
     if(Math.abs(p1-p2) > 4-r) break;
   }
-  let i=0;
+  let i = 0;
   while(p1 === p2 && i < 40){
     const a = bate(c1[(5+i) % c1.length], gk2, t1.nome, 1);
     const b = bate(c2[(5+i) % c2.length], gk1, t2.nome, 2);
@@ -200,19 +289,16 @@ function jogarPartida(sala){
   const pt = periodo(sala, 0, 45, 0.5), st = periodo(sala, 45, 90, 0.5);
   let g1 = pt.g1 + st.g1, g2 = pt.g2 + st.g2;
   const linha = [
-    {min:0, tipo:"marco", txt:"Começa a partida"},
-    ...pt.ev,
-    {min:45, tipo:"marco", txt:`Intervalo — ${sala.t[1].nome} ${pt.g1} x ${pt.g2} ${sala.t[2].nome}`},
-    ...st.ev,
+    {min:0,  tipo:"marco", txt:"Começa a partida"}, ...pt.ev,
+    {min:45, tipo:"marco", txt:`Intervalo — ${sala.t[1].nome} ${pt.g1} x ${pt.g2} ${sala.t[2].nome}`}, ...st.ev,
     {min:90, tipo:"marco", txt:`Fim do tempo normal — ${g1} x ${g2}`}
   ];
   let decidido = "tempo normal", pen = null;
   if(g1 === g2){
     const pr = periodo(sala, 90, 120, 0.34);
     g1 += pr.g1; g2 += pr.g2;
-    linha.push({min:90, tipo:"marco", txt:"Empate. Vamos à prorrogação"});
-    linha.push(...pr.ev);
-    linha.push({min:120, tipo:"marco", txt:`Fim da prorrogação — ${g1} x ${g2}`});
+    linha.push({min:90, tipo:"marco", txt:"Empate. Vamos à prorrogação"}, ...pr.ev,
+               {min:120, tipo:"marco", txt:`Fim da prorrogação — ${g1} x ${g2}`});
     decidido = "prorrogação";
     if(g1 === g2){
       pen = penaltis(sala);
@@ -223,103 +309,114 @@ function jogarPartida(sala){
     }
   }
   const venc = pen ? (pen.p1 > pen.p2 ? 1 : 2) : (g1 > g2 ? 1 : 2);
+  sala.vitorias[venc]++;
+  const precisa = Math.ceil(sala.serie/2);
+  const campeao = sala.vitorias[venc] >= precisa ? venc : null;
   sala.res = {wo:false, venc, g1, g2, linha, decidido,
-    pen: pen ? {p1:pen.p1, p2:pen.p2} : null,
-    estilos: {1: sala.t[1].estilo, 2: sala.t[2].estilo}};
+              pen: pen ? {p1:pen.p1, p2:pen.p2} : null,
+              estilos: {1:sala.t[1].estilo, 2:sala.t[2].estilo},
+              times: {1: snapshotTime(sala.t[1]), 2: snapshotTime(sala.t[2])},
+              serie: {atual: sala.jogo, total: sala.serie, precisa,
+                      vitorias: {...sala.vitorias}, campeao}};
   sala.status = "partida";
   transmitir(sala);
   agendarLimpeza(sala, TEMPO_FIM);
 }
+const snapshotTime = tec => ({nome:tec.nome, time: JSON.parse(JSON.stringify(tec.time)),
+  formacao: tec.formacao, tamanho: tec.tamanho, media: Math.round(media(tec))});
 
 /* ===========================================================================
    SALAS
    =========================================================================== */
 const salas = new Map();
-
 function gerarCodigo(){
   const a = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  let c;
-  do { c = ""; for(let i=0;i<6;i++) c += a[Math.floor(Math.random()*a.length)]; }
-  while(salas.has(c));
+  let c; do { c = ""; for(let i=0;i<6;i++) c += a[Math.floor(Math.random()*a.length)]; } while(salas.has(c));
   return c;
 }
 const gerarToken = () => Math.random().toString(36).slice(2) + Date.now().toString(36);
 
-const tecnico = (nome, orc) => ({nome, saldo:orc, gasto:0, time:{}, passou:false, estilo:null, online:true});
+function tecnico(nome, orc, tamanho, formacao){
+  return {nome, saldo:orc, gasto:0, time:{}, passou:false, estilo:null, online:true,
+          tamanho, formacao, pronto:false};
+}
 
-function criarSala(nome, orc){
+function criarSala(cfg){
   const codigo = gerarCodigo();
   const sala = {
-    codigo, orc,
-    status: "esperando",             // esperando | leilao | tatica | partida | fim
-    fase: "lance",                   // lance | escalar
-    baralho: montarBaralho(), idx: 0,
-    t: {1: tecnico(nome, orc), 2: null},
+    codigo, orc: cfg.orc, tamanho: cfg.tamanho, ligas: cfg.ligas, serie: cfg.serie,
+    status: "esperando",          // esperando | leilao | tatica | partida | fim
+    fase: "lance",                // lance | escalar
+    baralho: [], idx: 0,
+    t: {1: tecnico(cfg.nome, cfg.orc, cfg.tamanho, cfg.formacao), 2: null},
     sockets: {1:null, 2:null}, tokens: {1:null, 2:null},
-    lance: 0, lanceDe: null, pend: null,
-    log: [], res: null, timerLimpeza: null
+    lance: 0, lanceDe: null, pend: null, log: [], res: null,
+    jogo: 1, vitorias: {1:0, 2:0}, revanche: {1:false, 2:false},
+    timerLimpeza: null
   };
   salas.set(codigo, sala);
   return sala;
 }
-
-function apagarSala(sala){
-  if(sala.timerLimpeza) clearTimeout(sala.timerLimpeza);
-  salas.delete(sala.codigo);
-}
-function agendarLimpeza(sala, ms){
-  if(sala.timerLimpeza) clearTimeout(sala.timerLimpeza);
-  sala.timerLimpeza = setTimeout(() => apagarSala(sala), ms);
-}
-function cancelarLimpeza(sala){
-  if(sala.timerLimpeza){ clearTimeout(sala.timerLimpeza); sala.timerLimpeza = null; }
-}
+function apagarSala(s){ if(s.timerLimpeza) clearTimeout(s.timerLimpeza); salas.delete(s.codigo); }
+function agendarLimpeza(s, ms){ if(s.timerLimpeza) clearTimeout(s.timerLimpeza); s.timerLimpeza = setTimeout(()=>apagarSala(s), ms); }
+function cancelarLimpeza(s){ if(s.timerLimpeza){ clearTimeout(s.timerLimpeza); s.timerLimpeza = null; } }
 
 const publicoTec = t => t && ({
-  nome:t.nome, saldo:t.saldo, gasto:t.gasto, time:t.time,
-  passou:t.passou, online:t.online,
-  estiloEscolhido: !!t.estilo,
-  media: Math.round(media(t))
+  nome:t.nome, saldo:t.saldo, gasto:t.gasto, time:t.time, passou:t.passou, online:t.online,
+  tamanho:t.tamanho, formacao:t.formacao, slots: FORMACOES[t.tamanho][t.formacao].slots,
+  estiloEscolhido: !!t.estilo, revanche: false, media: Math.round(media(t)),
+  escalados: escalados(t), total: totalSlots(t)
 });
 
 function estadoPublico(sala){
+  const c = sala.baralho[sala.idx] || null;
   return {
-    codigo: sala.codigo, orc: sala.orc, status: sala.status, fase: sala.fase,
-    carta: sala.baralho[sala.idx] || null,
-    idx: sala.idx, total: sala.baralho.length,
-    restamMesmaPos: sala.baralho.slice(sala.idx+1).filter(c => sala.baralho[sala.idx] && c.pos === sala.baralho[sala.idx].pos).length,
-    lance: sala.lance, lanceDe: sala.lanceDe,
+    codigo:sala.codigo, orc:sala.orc, tamanho:sala.tamanho, ligas:sala.ligas,
+    status:sala.status, fase:sala.fase,
+    carta:c, idx:sala.idx, total:sala.baralho.length,
+    restamMesmaPos: c ? sala.baralho.slice(sala.idx+1).filter(x => x.pos === c.pos).length : 0,
+    lance:sala.lance, lanceDe:sala.lanceDe,
     pend: sala.pend ? {slot:sala.pend.slot, carta:sala.pend.carta, ops:sala.pend.ops} : null,
-    log: sala.log.slice(0, 50),
-    res: sala.res,
+    log: sala.log.slice(0,50), res: sala.res,
+    serie: {atual:sala.jogo, total:sala.serie, vitorias:{...sala.vitorias},
+            precisa: Math.ceil(sala.serie/2), revanche:{...sala.revanche}},
     t: {1: publicoTec(sala.t[1]), 2: publicoTec(sala.t[2])}
   };
 }
 const transmitir = sala => io.to(sala.codigo).emit('estado', estadoPublico(sala));
 
 /* ===========================================================================
-   REGRAS DO LEILÃO
+   LEILÃO
    =========================================================================== */
+function iniciarLeilao(sala){
+  sala.baralho = montarBaralho([sala.t[1], sala.t[2]], sala.ligas);
+  sala.idx = 0; sala.log = []; sala.res = null;
+  sala.t[1].time = {}; sala.t[2].time = {};
+  sala.t[1].saldo = sala.orc; sala.t[2].saldo = sala.orc;
+  sala.t[1].gasto = 0; sala.t[2].gasto = 0;
+  sala.t[1].estilo = null; sala.t[2].estilo = null;
+  sala.revanche = {1:false, 2:false};
+  sala.status = "leilao";
+  prepararCarta(sala);
+}
 function prepararCarta(sala){
-  sala.lance = 0; sala.lanceDe = null; sala.fase = "lance";
+  sala.lance = 0; sala.lanceDe = null; sala.fase = "lance"; sala.pend = null;
   sala.t[1].passou = completo(sala.t[1]);
   sala.t[2].passou = completo(sala.t[2]);
 }
 
 function darLance(sala, slot, valor){
   if(sala.status !== "leilao" || sala.fase !== "lance") return "O leilão não está aberto.";
-  const t = sala.t[slot];
-  const v = Math.floor(Number(valor));
+  const t = sala.t[slot], v = Math.floor(Number(valor));
   if(!Number.isFinite(v) || v < 1) return "Valor inválido.";
-  if(completo(t))    return "Seu time já está completo.";
-  if(t.passou)       return "Você passou nesta carta. Passar é definitivo.";
+  if(completo(t))     return "Seu time já está completo.";
+  if(t.passou)        return "Você passou nesta carta. Passar é definitivo.";
   if(v <= sala.lance) return `Precisa superar ${sala.lance}.`;
   if(v > t.saldo)     return `Seu caixa tem ${t.saldo} mi.`;
   sala.lance = v; sala.lanceDe = slot;
   conferir(sala);
   return null;
 }
-
 function passar(sala, slot){
   if(sala.status !== "leilao" || sala.fase !== "lance") return "O leilão não está aberto.";
   if(sala.lanceDe === slot) return "Você está na frente. Não dá para passar agora.";
@@ -327,69 +424,71 @@ function passar(sala, slot){
   conferir(sala);
   return null;
 }
-
 function conferir(sala){
-  let fim;
-  if(sala.lanceDe) fim = sala.t[outro(sala.lanceDe)].passou;
-  else fim = sala.t[1].passou && sala.t[2].passou;
+  const fim = sala.lanceDe ? sala.t[outro(sala.lanceDe)].passou
+                           : (sala.t[1].passou && sala.t[2].passou);
   if(fim) arrematar(sala);
 }
-
 function arrematar(sala){
   const c = sala.baralho[sala.idx];
   if(!sala.lanceDe){
-    sala.log.unshift({txt:`${c.n} (${c.ov} OVR, ${ROT[c.pos]}) — sem lances, saiu do mercado`, tier:"nada"});
+    sala.log.unshift({txt:`${nomeCarta(c)} — ${ROT[c.pos]} — sem lances, saiu do mercado`, tier:"nada"});
     avancar(sala); return;
   }
   const tec = sala.t[sala.lanceDe];
   tec.saldo -= sala.lance; tec.gasto += sala.lance;
-  sala.log.unshift({txt:`${c.n} (${c.ov} OVR) arrematado por ${tec.nome} a ${sala.lance} mi`, tier:c.tier});
+  sala.log.unshift({txt:`${nomeCarta(c)} (${c.ov} OVR) arrematado por ${tec.nome} a ${sala.lance} mi`, tier:c.tier});
   const ops = opcoes(tec, c);
-  if(ops.length === 0){ avancar(sala); return; }
-  sala.pend = {slot: sala.lanceDe, carta: c, ops};
+  if(!ops.length){ avancar(sala); return; }
+  sala.pend = {slot:sala.lanceDe, carta:c, ops};
   if(ops.length === 1){ finalizar(sala, ops[0]); return; }
   sala.fase = "escalar";
   transmitir(sala);
 }
+const nomeCarta = c => c.clube ? `${c.n} (${c.clube})` : c.n;
 
 function finalizar(sala, op){
   const c = sala.pend.carta, tec = sala.t[sala.pend.slot];
-  tec.time[op.pos] = {nome:c.n, tier:c.tier, overall:op.ov, ovOrig:c.ov, posOrig:c.pos, fora: op.d > 0};
+  (tec.time[op.pos] = tec.time[op.pos] || []).push({
+    nome:c.n, clube:c.clube, tier:c.tier, overall:op.ov, ovOrig:c.ov, posOrig:c.pos, fora: op.d > 0});
   sala.log.unshift({
     txt: op.d > 0 ? `${c.n} escalado como ${ROT[op.pos]} — fora de posição, ${c.ov} vira ${op.ov} OVR`
-                  : `${c.n} escalado como ${ROT[op.pos]} — posição natural`,
-    tier: c.tier});
+                  : `${c.n} escalado como ${ROT[op.pos]} — posição natural`, tier:c.tier});
   sala.fase = "lance"; sala.pend = null;
   avancar(sala);
 }
-
 function avancar(sala){
-  if(sala.log.length > 60) sala.log.length = 60;
-  sala.idx++; sala.lance = 0; sala.lanceDe = null; sala.fase = "lance"; sala.pend = null;
+  if(sala.log.length > 80) sala.log.length = 80;
+  sala.idx++;
   if((completo(sala.t[1]) && completo(sala.t[2])) || sala.idx >= sala.baralho.length){
     encerrarLeilao(sala); return;
   }
   prepararCarta(sala);
   transmitir(sala);
 }
-
 function encerrarLeilao(sala){
-  const a = Object.keys(sala.t[1].time).length, b = Object.keys(sala.t[2].time).length;
-  if(a < 5 || b < 5){
+  const a = escalados(sala.t[1]), b = escalados(sala.t[2]);
+  const ta = totalSlots(sala.t[1]), tb = totalSlots(sala.t[2]);
+  if(a < ta || b < tb){
     let venc = null, motivo;
-    if(a === b){
+    const faltaA = ta - a, faltaB = tb - b;
+    if(faltaA === faltaB){
       const ma = media(sala.t[1]), mb = media(sala.t[2]);
       venc = ma > mb ? 1 : mb > ma ? 2 : null;
-      motivo = `Os dois terminaram incompletos — ${sala.t[1].nome} com ${a} de 5, ${sala.t[2].nome} com ${b} de 5. ` +
+      motivo = `Os dois terminaram incompletos — ${sala.t[1].nome} com ${a} de ${ta}, ${sala.t[2].nome} com ${b} de ${tb}. ` +
                (venc ? `Decidido pelo elenco de maior overall médio.` : `Mesmo overall médio: empate técnico.`);
     } else {
-      venc = a > b ? 1 : 2;
+      venc = faltaA < faltaB ? 1 : 2;
       const perd = sala.t[outro(venc)];
-      const faltam = POS.filter(p => !perd.time[p]).map(p => ROT[p]);
-      motivo = `${perd.nome} não completou o time. Faltou escalar: ${faltam.join(", ")}. Time incompleto perde por W.O.`;
+      motivo = `${perd.nome} não completou o time — faltaram ${Math.max(faltaA,faltaB)} posições. Time incompleto perde por W.O.`;
     }
+    if(venc) sala.vitorias[venc]++;
+    const precisa = Math.ceil(sala.serie/2);
     sala.status = "fim";
-    sala.res = {wo:true, venc, motivo};
+    sala.res = {wo:true, venc, motivo,
+      times: {1:snapshotTime(sala.t[1]), 2:snapshotTime(sala.t[2])},
+      serie: {atual:sala.jogo, total:sala.serie, precisa, vitorias:{...sala.vitorias},
+              campeao: venc && sala.vitorias[venc] >= precisa ? venc : null}};
     transmitir(sala);
     agendarLimpeza(sala, TEMPO_FIM);
     return;
@@ -402,21 +501,32 @@ function encerrarLeilao(sala){
    SOCKETS
    =========================================================================== */
 function acheSala(socket){
-  const sala = salas.get(socket.data.codigo);
-  if(!sala || !socket.data.slot) return null;
-  if(sala.sockets[socket.data.slot] !== socket.id) return null;
-  return sala;
+  const s = salas.get(socket.data.codigo);
+  if(!s || !socket.data.slot) return null;
+  if(s.sockets[socket.data.slot] !== socket.id) return null;
+  return s;
 }
+const validaFormacao = (tam, f) => FORMACOES[tam] && FORMACOES[tam][f] ? f : Object.keys(FORMACOES[tam])[0];
 
 io.on('connection', (socket) => {
+
+  socket.emit('config', {
+    formacoes: FORMACOES, estilos: ESTILOS, posicoes: POS, rotulos: ROT,
+    ligas: ligasDisponiveis().map(l => ({chave:l, rot: LIGAS_ROT[l] || l}))
+  });
 
   socket.on('criarSala', (d, cb) => {
     try{
       const nome = String(d?.nome || '').trim().slice(0,24) || 'Técnico 1';
-      const orc  = Math.max(20, Math.min(999, parseInt(d?.orc, 10) || 100));
-      const sala = criarSala(nome, orc);
-      sala.sockets[1] = socket.id;
-      sala.tokens[1] = gerarToken();
+      const orc  = Math.max(20, Math.min(9999, parseInt(d?.orc, 10) || 100));
+      const tamanho = [5,7,11].includes(Number(d?.tamanho)) ? Number(d.tamanho) : 5;
+      const formacao = validaFormacao(tamanho, d?.formacao);
+      const serie = [1,3,5,7].includes(Number(d?.serie)) ? Number(d.serie) : 1;
+      const todas = ligasDisponiveis();
+      let ligas = Array.isArray(d?.ligas) ? d.ligas.filter(l => todas.includes(l)) : [];
+      if(!ligas.length) ligas = todas;
+      const sala = criarSala({nome, orc, tamanho, formacao, ligas, serie});
+      sala.sockets[1] = socket.id; sala.tokens[1] = gerarToken();
       socket.data.codigo = sala.codigo; socket.data.slot = 1;
       socket.join(sala.codigo);
       cb?.({ok:true, codigo:sala.codigo, slot:1, token:sala.tokens[1]});
@@ -429,16 +539,15 @@ io.on('connection', (socket) => {
       const codigo = String(d?.codigo || '').trim().toUpperCase();
       const nome = String(d?.nome || '').trim().slice(0,24) || 'Técnico 2';
       const sala = salas.get(codigo);
-      if(!sala)                    return cb?.({ok:false, erro:'Sala não encontrada. Confira o código.'});
+      if(!sala) return cb?.({ok:false, erro:'Sala não encontrada. Confira o código.'});
       if(sala.status !== 'esperando') return cb?.({ok:false, erro:'Essa sala já tem dois técnicos.'});
-      sala.t[2] = tecnico(nome, sala.orc);
-      sala.sockets[2] = socket.id;
-      sala.tokens[2] = gerarToken();
+      const formacao = validaFormacao(sala.tamanho, d?.formacao);
+      sala.t[2] = tecnico(nome, sala.orc, sala.tamanho, formacao);
+      sala.sockets[2] = socket.id; sala.tokens[2] = gerarToken();
       socket.data.codigo = codigo; socket.data.slot = 2;
       socket.join(codigo);
       cancelarLimpeza(sala);
-      sala.status = 'leilao';
-      prepararCarta(sala);
+      iniciarLeilao(sala);
       cb?.({ok:true, codigo, slot:2, token:sala.tokens[2]});
       transmitir(sala);
     }catch(e){ cb?.({ok:false, erro:'Não consegui entrar.'}); }
@@ -459,48 +568,56 @@ io.on('connection', (socket) => {
     transmitir(sala);
   });
 
-  socket.on('lance', (d) => {
-    const sala = acheSala(socket); if(!sala) return;
-    const erro = darLance(sala, socket.data.slot, d?.valor);
-    if(erro) socket.emit('recusado', {msg:erro});
-    transmitir(sala);
+  socket.on('lance', d => {
+    const s = acheSala(socket); if(!s) return;
+    const e = darLance(s, socket.data.slot, d?.valor);
+    if(e) socket.emit('recusado', {msg:e});
+    transmitir(s);
   });
-
   socket.on('passar', () => {
-    const sala = acheSala(socket); if(!sala) return;
-    const erro = passar(sala, socket.data.slot);
-    if(erro) socket.emit('recusado', {msg:erro});
-    transmitir(sala);
+    const s = acheSala(socket); if(!s) return;
+    const e = passar(s, socket.data.slot);
+    if(e) socket.emit('recusado', {msg:e});
+    transmitir(s);
   });
-
-  socket.on('escalar', (d) => {
-    const sala = acheSala(socket); if(!sala) return;
-    if(sala.status !== 'leilao' || sala.fase !== 'escalar' || !sala.pend) return;
-    if(sala.pend.slot !== socket.data.slot) return;
-    const op = sala.pend.ops.find(o => o.pos === d?.pos);
+  socket.on('escalar', d => {
+    const s = acheSala(socket); if(!s) return;
+    if(s.status !== 'leilao' || s.fase !== 'escalar' || !s.pend) return;
+    if(s.pend.slot !== socket.data.slot) return;
+    const op = s.pend.ops.find(o => o.pos === d?.pos);
     if(!op) return;
-    finalizar(sala, op);
-    transmitir(sala);
+    finalizar(s, op);
+    transmitir(s);
+  });
+  socket.on('estilo', d => {
+    const s = acheSala(socket); if(!s) return;
+    if(s.status !== 'tatica' || !ESTILOS[d?.estilo]) return;
+    s.t[socket.data.slot].estilo = d.estilo;
+    if(s.t[1].estilo && s.t[2].estilo) jogarPartida(s);
+    else transmitir(s);
   });
 
-  socket.on('estilo', (d) => {
-    const sala = acheSala(socket); if(!sala) return;
-    if(sala.status !== 'tatica') return;
-    if(!ESTILOS[d?.estilo]) return;
-    sala.t[socket.data.slot].estilo = d.estilo;
-    if(sala.t[1].estilo && sala.t[2].estilo) jogarPartida(sala);
-    else transmitir(sala);
+  socket.on('revanche', () => {
+    const s = acheSala(socket); if(!s) return;
+    if(s.status !== 'partida' && s.status !== 'fim') return;
+    if(s.res?.serie?.campeao) return;             // série encerrada
+    s.revanche[socket.data.slot] = true;
+    if(s.revanche[1] && s.revanche[2]){
+      s.jogo++;
+      cancelarLimpeza(s);
+      iniciarLeilao(s);
+    }
+    transmitir(s);
   });
 
   socket.on('disconnect', () => {
-    const sala = salas.get(socket.data.codigo);
-    if(!sala) return;
+    const s = salas.get(socket.data.codigo); if(!s) return;
     const slot = socket.data.slot;
-    if(sala.sockets[slot] !== socket.id) return;
-    sala.sockets[slot] = null;
-    if(sala.t[slot]) sala.t[slot].online = false;
-    transmitir(sala);
-    if(!sala.sockets[1] && !sala.sockets[2]) agendarLimpeza(sala, TEMPO_ORFA);
+    if(s.sockets[slot] !== socket.id) return;
+    s.sockets[slot] = null;
+    if(s.t[slot]) s.t[slot].online = false;
+    transmitir(s);
+    if(!s.sockets[1] && !s.sockets[2]) agendarLimpeza(s, TEMPO_ORFA);
   });
 });
 
@@ -508,22 +625,21 @@ io.on('connection', (socket) => {
    SUBIR
    =========================================================================== */
 function ipLocal(){
-  for(const lista of Object.values(os.networkInterfaces()))
-    for(const i of lista || []) if(i.family === 'IPv4' && !i.internal) return i.address;
+  for(const l of Object.values(os.networkInterfaces()))
+    for(const i of l || []) if(i.family === 'IPv4' && !i.internal) return i.address;
   return 'localhost';
 }
-
 if(require.main === module){
+  const n = POS.reduce((s,p) => s + TIERS.reduce((x,t) => x + (ELENCO[p]?.[t]?.length || 0), 0), 0);
   servidor.listen(PORTA, '0.0.0.0', () => {
-    console.log('');
-    console.log('  LEILÃO DE FUTEBOL');
+    console.log('\n  LEILÃO DO FUTEBOL GR');
     console.log('  ---------------------------------------');
     console.log(`  Local   http://localhost:${PORTA}`);
     console.log(`  Rede    http://${ipLocal()}:${PORTA}`);
-    console.log(`  ${Object.keys(ELENCO).length} posições, 150 jogadores carregados`);
-    console.log('');
+    console.log(`  ${n} jogadores, ${POS.length} posições, ligas: ${ligasDisponiveis().join(', ')}\n`);
   });
 }
 
-module.exports = {montarBaralho, criarSala, darLance, passar, finalizar, prepararCarta,
-                  jogarPartida, opcoes, salas, POS, ELENCO, completo, media, ESTILOS};
+module.exports = {montarBaralho, tamanhoBaralho, necessariosPorPosicao, criarSala, iniciarLeilao,
+  darLance, passar, finalizar, opcoes, jogarPartida, salas, POS, FORMACOES, ESTILOS,
+  completo, escalados, totalSlots, media, ligasDisponiveis};
