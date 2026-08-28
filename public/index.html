@@ -3,37 +3,44 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Leilão de Futebol</title>
+<title>Leilão do Futebol GR</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-:root{
- --noite:#070b1f;--painel:#131936;--alto:#1b2247;--linha:#2a3260;
- --texto:#e8eef5;--fraco:#8d96c4;--ouro:#ffd23f;--ciano:#00d4ff;
- --craque:#ffd23f;--mediano:#4a9eff;--bagre:#ff4757;--ok:#2ecc71;
+:root{--noite:#070b1f;--painel:#131936;--alto:#1b2247;--linha:#2a3260;--texto:#e8eef5;--fraco:#8d96c4;
+ --ouro:#ffd23f;--ciano:#00d4ff;--craque:#ffd23f;--mediano:#4a9eff;--bagre:#ff4757;--ok:#2ecc71;
  --display:'Anton','Arial Narrow Bold',sans-serif;
- --corpo:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
- --mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
-}
+ --corpo:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;--mono:'JetBrains Mono',ui-monospace,Consolas,monospace}
 body{font-family:var(--corpo);background:radial-gradient(ellipse at 50% -10%,#1c2450 0%,transparent 55%),var(--noite);
- color:var(--texto);min-height:100vh;padding:22px 16px 64px;-webkit-font-smoothing:antialiased}
-.wrap{max-width:1240px;margin:0 auto}
-header{text-align:center;margin-bottom:24px}
-h1{font-family:var(--display);font-size:clamp(1.9rem,5.4vw,3.2rem);text-transform:uppercase;letter-spacing:.02em;line-height:.95}
+ color:var(--texto);min-height:100vh;padding:20px 14px 64px;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1280px;margin:0 auto}
+header{text-align:center;margin-bottom:22px}
+h1{font-family:var(--display);font-size:clamp(1.7rem,5vw,3rem);text-transform:uppercase;letter-spacing:.02em;line-height:.95}
 h1 em{font-style:normal;color:var(--ouro)}
-.tag{color:var(--fraco);font-size:.76rem;letter-spacing:.22em;text-transform:uppercase;margin-top:9px}
+.tag{color:var(--fraco);font-size:.74rem;letter-spacing:.2em;text-transform:uppercase;margin-top:8px}
 .tela{display:none}.tela.on{display:block;animation:sobe .4s cubic-bezier(.2,.8,.3,1)}
 @keyframes sobe{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-.caixa{max-width:470px;margin:30px auto;background:var(--painel);border:1px solid var(--linha);border-radius:18px;padding:30px}
-.caixa h2{font-family:var(--display);font-size:1.5rem;text-transform:uppercase;margin-bottom:6px}
-.caixa .sub{color:var(--fraco);font-size:.89rem;margin-bottom:20px;line-height:1.5}
-.campo{margin-bottom:15px}
-.campo label{display:block;font-size:.74rem;text-transform:uppercase;letter-spacing:.12em;color:var(--fraco);margin-bottom:7px;font-weight:600}
+.caixa{max-width:560px;margin:26px auto;background:var(--painel);border:1px solid var(--linha);border-radius:18px;padding:28px}
+.caixa.larga{max-width:860px}
+.caixa h2{font-family:var(--display);font-size:1.45rem;text-transform:uppercase;margin-bottom:6px}
+.caixa .sub{color:var(--fraco);font-size:.88rem;margin-bottom:20px;line-height:1.5}
+.campo{margin-bottom:18px}
+.campo>label{display:block;font-size:.73rem;text-transform:uppercase;letter-spacing:.12em;color:var(--fraco);margin-bottom:4px;font-weight:600}
+.campo .exp{font-size:.79rem;color:var(--fraco);margin-bottom:9px;line-height:1.45}
 .campo input,.campo select{width:100%;padding:12px 14px;background:var(--noite);border:1px solid var(--linha);border-radius:10px;color:var(--texto);font-size:1rem;font-family:var(--corpo)}
 .campo input:focus,.campo select:focus{outline:none;border-color:var(--ciano);box-shadow:0 0 0 3px rgba(0,212,255,.15)}
-.campo .ajuda{font-size:.76rem;color:var(--fraco);margin-top:6px;line-height:1.45}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px}
+.opt{border:1px solid var(--linha);background:var(--noite);border-radius:11px;padding:12px 13px;cursor:pointer;text-align:left;color:var(--texto);font-family:var(--corpo)}
+.opt:hover{border-color:var(--ouro)}
+.opt.sel{border-color:var(--ouro);background:rgba(255,210,63,.08)}
+.opt b{display:block;font-size:.92rem;margin-bottom:3px}
+.opt span{display:block;font-size:.75rem;color:var(--fraco);line-height:1.4}
+.ligas{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
+.liga{display:flex;gap:9px;align-items:center;padding:11px 13px;border:1px solid var(--linha);border-radius:10px;background:var(--noite);cursor:pointer;font-size:.87rem}
+.liga input{width:16px;height:16px;accent-color:var(--ouro);flex-shrink:0}
+.liga.sel{border-color:var(--ouro)}
 .btn{display:block;width:100%;padding:13px;border:none;border-radius:10px;font-family:var(--corpo);font-size:.94rem;font-weight:800;cursor:pointer;transition:transform .12s,filter .2s}
 .btn:hover:not(:disabled){filter:brightness(1.12)}.btn:active:not(:disabled){transform:translateY(1px)}
 .btn:disabled{opacity:.3;cursor:not-allowed}
@@ -41,221 +48,246 @@ h1 em{font-style:normal;color:var(--ouro)}
 .btn-ouro{background:var(--ouro);color:#241c00}.btn-ciano{background:var(--ciano);color:#00232e}
 .btn-fant{background:transparent;color:var(--fraco);border:1px solid var(--linha)}
 .btn+.btn{margin-top:9px}
-.ou{text-align:center;color:var(--fraco);font-size:.72rem;letter-spacing:.2em;margin:15px 0;text-transform:uppercase}
+.ou{text-align:center;color:var(--fraco);font-size:.72rem;letter-spacing:.2em;margin:14px 0;text-transform:uppercase}
 .codbox{background:var(--noite);border:1px dashed var(--linha);border-radius:14px;padding:22px;text-align:center;margin-bottom:16px}
 .codbox .r{font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--fraco);margin-bottom:9px}
-.cod{font-family:var(--mono);font-size:2.4rem;letter-spacing:.22em;color:var(--ouro)}
-.esp{text-align:center;color:var(--fraco);font-size:.88rem;padding:11px}
+.cod{font-family:var(--mono);font-size:2.3rem;letter-spacing:.22em;color:var(--ouro)}
+.esp{text-align:center;color:var(--fraco);font-size:.86rem;padding:10px}
 .pulso{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:8px;animation:pisca 1.4s infinite}
 @keyframes pisca{0%,100%{opacity:1}50%{opacity:.25}}
-.mesa{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:20px}
-@media(max-width:920px){.mesa{grid-template-columns:1fr}}
+.mesa{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:18px}
+@media(max-width:960px){.mesa{grid-template-columns:1fr}}
 .bloco{background:var(--painel);border:1px solid var(--linha);border-radius:18px;padding:20px}
 .bloco+.bloco{margin-top:16px}
 .btit{font-family:var(--display);text-transform:uppercase;font-size:.95rem;letter-spacing:.08em;color:var(--fraco);margin-bottom:14px}
-.sit{border-radius:12px;padding:13px 16px;margin-bottom:16px;font-size:.92rem;font-weight:600;line-height:1.45;border:1px solid var(--linha);background:var(--alto)}
+.sit{border-radius:12px;padding:13px 16px;margin-bottom:14px;font-size:.91rem;font-weight:600;line-height:1.45;border:1px solid var(--linha);background:var(--alto)}
 .sit.acao{border-color:var(--ouro);background:rgba(255,210,63,.09);color:var(--ouro)}
 .sit.espera{color:var(--fraco)}
 .sit.frente{border-color:var(--ok);background:rgba(46,204,113,.09);color:var(--ok)}
 .sit.esc{border-color:var(--ciano);background:rgba(0,212,255,.09);color:var(--ciano)}
-.contador{text-align:center;font-size:.73rem;letter-spacing:.16em;text-transform:uppercase;color:var(--fraco);margin-bottom:14px}
-.carta{border-radius:16px;border:1px solid var(--linha);background:var(--alto);padding:22px;margin-bottom:16px;min-height:150px;display:flex;flex-direction:column;justify-content:center}
+.contador{text-align:center;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--fraco);margin-bottom:13px}
+.carta{border-radius:16px;border:1px solid var(--linha);background:var(--alto);padding:20px;margin-bottom:14px;min-height:140px;display:flex;flex-direction:column;justify-content:center}
 .carta.craque{border-color:var(--craque);box-shadow:inset 0 0 60px rgba(255,210,63,.12)}
 .carta.mediano{border-color:var(--mediano);box-shadow:inset 0 0 60px rgba(74,158,255,.12)}
 .carta.bagre{border-color:var(--bagre);box-shadow:inset 0 0 60px rgba(255,71,87,.12)}
-.eyebrow{font-size:.7rem;letter-spacing:.24em;text-transform:uppercase;color:var(--ciano);margin-bottom:10px;font-weight:600}
-.cnome{font-family:var(--display);font-size:clamp(1.4rem,4vw,2.2rem);text-transform:uppercase;line-height:1.05;margin-bottom:12px}
+.eyebrow{font-size:.69rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ciano);margin-bottom:9px;font-weight:600}
+.cnome{font-family:var(--display);font-size:clamp(1.3rem,3.8vw,2.1rem);text-transform:uppercase;line-height:1.05;margin-bottom:4px}
+.cclube{font-size:.82rem;color:var(--fraco);margin-bottom:11px}
 .crow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.selo{font-size:.66rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;padding:5px 11px;border-radius:99px}
+.selo{font-size:.65rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;padding:5px 11px;border-radius:99px}
 .selo.craque{background:var(--craque);color:#241c00}.selo.mediano{background:var(--mediano);color:#00182e}
 .selo.bagre{background:var(--bagre);color:#2e0007}
-.ovr{font-family:var(--mono);font-size:1.5rem;color:var(--ouro)}
-.lance{text-align:center;padding:15px;background:var(--noite);border-radius:12px;margin-bottom:14px}
-.lance .r{font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--fraco);margin-bottom:5px}
-.lance .v{font-family:var(--display);font-size:2.3rem;color:var(--ouro);line-height:1}
-.lance .d{font-size:.84rem;color:var(--ciano);margin-top:5px;font-weight:600;min-height:1.2em}
+.ovr{font-family:var(--mono);font-size:1.45rem;color:var(--ouro)}
+.lance{text-align:center;padding:14px;background:var(--noite);border-radius:12px;margin-bottom:12px}
+.lance .r{font-size:.69rem;letter-spacing:.2em;text-transform:uppercase;color:var(--fraco);margin-bottom:5px}
+.lance .v{font-family:var(--display);font-size:2.2rem;color:var(--ouro);line-height:1}
+.lance .d{font-size:.83rem;color:var(--ciano);margin-top:5px;font-weight:600;min-height:1.2em}
 .rap{display:flex;gap:7px;margin-bottom:9px;flex-wrap:wrap}
-.rap button{flex:1;min-width:62px;padding:10px 6px;border-radius:9px;border:1px solid var(--linha);background:var(--noite);color:var(--texto);font-family:var(--mono);font-size:.86rem;cursor:pointer}
+.rap button{flex:1;min-width:60px;padding:10px 5px;border-radius:9px;border:1px solid var(--linha);background:var(--noite);color:var(--texto);font-family:var(--mono);font-size:.84rem;cursor:pointer}
 .rap button:hover:not(:disabled){border-color:var(--ouro);color:var(--ouro)}
 .rap button:disabled{opacity:.28;cursor:not-allowed}
 .ctrl{display:grid;grid-template-columns:1fr auto auto;gap:8px}
 @media(max-width:560px){.ctrl{grid-template-columns:1fr}}
-.ctrl input{padding:12px 14px;background:var(--noite);border:1px solid var(--linha);border-radius:10px;color:var(--texto);font-size:1.03rem;font-family:var(--mono);width:100%}
+.ctrl input{padding:12px 14px;background:var(--noite);border:1px solid var(--linha);border-radius:10px;color:var(--texto);font-size:1.02rem;font-family:var(--mono);width:100%}
 .ctrl input:focus{outline:none;border-color:var(--ouro)}
 .ctrl .btn{width:auto;padding:12px 18px;margin:0}
 @media(max-width:560px){.ctrl .btn{width:100%}}
-.aviso{font-size:.83rem;color:var(--bagre);text-align:center;margin-top:10px;min-height:1.2em}
-.escolha{display:flex;flex-direction:column;gap:8px}
-.escolha button{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 15px;border-radius:10px;
- border:1px solid var(--linha);background:var(--noite);color:var(--texto);cursor:pointer;font-family:var(--corpo);font-size:.9rem;text-align:left}
+.aviso{font-size:.82rem;color:var(--bagre);text-align:center;margin-top:10px;min-height:1.2em}
+.escolha{display:flex;flex-direction:column;gap:7px}
+.escolha button{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-radius:10px;border:1px solid var(--linha);background:var(--noite);color:var(--texto);cursor:pointer;font-family:var(--corpo);font-size:.89rem;text-align:left}
 .escolha button:hover{border-color:var(--ouro)}
-.escolha .pnat{color:var(--ok);font-family:var(--mono);font-size:.86rem}
-.escolha .ppen{color:var(--bagre);font-family:var(--mono);font-size:.86rem}
+.pnat{color:var(--ok);font-family:var(--mono);font-size:.84rem}
+.ppen{color:var(--bagre);font-family:var(--mono);font-size:.84rem}
 .duelo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-@media(max-width:480px){.duelo{grid-template-columns:1fr}}
-.tec{background:var(--noite);border:1px solid var(--linha);border-radius:14px;padding:15px}
+@media(max-width:520px){.duelo{grid-template-columns:1fr}}
+.tec{background:var(--noite);border:1px solid var(--linha);border-radius:14px;padding:14px}
 .tec.eu{border-color:var(--ok)}
-.tnome{font-weight:800;font-size:.93rem;margin-bottom:3px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.pill{font-size:.57rem;letter-spacing:.14em;padding:3px 7px;border-radius:99px;background:var(--ok);color:#00250f;font-weight:800}
-.pill.off{background:var(--bagre);color:#2e0007}
-.pill.est{background:var(--ciano);color:#00232e}
-.saldo{font-family:var(--mono);font-size:1.25rem;color:var(--ouro);margin-bottom:12px}
-.esq{display:flex;flex-direction:column;gap:4px}
-.slot{display:flex;justify-content:space-between;gap:8px;align-items:baseline;padding:7px 9px;border-radius:8px;background:var(--alto);font-size:.79rem;border-left:3px solid var(--linha)}
-.slot .r{color:var(--fraco);font-size:.63rem;text-transform:uppercase;letter-spacing:.1em;flex-shrink:0}
+.tnome{font-weight:800;font-size:.92rem;margin-bottom:2px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pill{font-size:.56rem;letter-spacing:.13em;padding:3px 7px;border-radius:99px;background:var(--ok);color:#00250f;font-weight:800}
+.pill.off{background:var(--bagre);color:#2e0007}.pill.form{background:var(--ciano);color:#00232e}
+.saldo{font-family:var(--mono);font-size:1.2rem;color:var(--ouro);margin-bottom:4px}
+.prog{font-size:.72rem;color:var(--fraco);margin-bottom:10px}
+.esq{display:flex;flex-direction:column;gap:3px}
+.slot{display:flex;justify-content:space-between;gap:8px;align-items:baseline;padding:6px 9px;border-radius:8px;background:var(--alto);font-size:.77rem;border-left:3px solid var(--linha)}
+.slot .r{color:var(--fraco);font-size:.61rem;text-transform:uppercase;letter-spacing:.09em;flex-shrink:0}
 .slot .v{text-align:right;font-weight:600;color:var(--fraco)}
 .slot.ok .v{color:var(--texto)}
 .slot.craque{border-left-color:var(--craque)}.slot.mediano{border-left-color:var(--mediano)}.slot.bagre{border-left-color:var(--bagre)}
-.slot .fora{display:block;font-size:.63rem;color:var(--bagre);font-weight:400}
-.slot .n{font-family:var(--mono);font-size:.72rem;color:var(--fraco);display:block}
-.res{display:flex;gap:14px;margin-top:12px;padding-top:11px;border-top:1px solid var(--linha)}
-.res div{font-size:.66rem;text-transform:uppercase;letter-spacing:.1em;color:var(--fraco)}
-.res b{display:block;font-family:var(--mono);font-size:1.05rem;color:var(--texto);margin-top:3px;letter-spacing:0}
-.log{max-height:230px;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
-.li{font-size:.79rem;padding:8px 11px;background:var(--noite);border-radius:8px;border-left:3px solid var(--linha);line-height:1.45}
+.slot .n{font-family:var(--mono);font-size:.7rem;color:var(--fraco);display:block}
+.slot .fora{display:block;font-size:.61rem;color:var(--bagre);font-weight:400}
+.res{display:flex;gap:14px;margin-top:11px;padding-top:10px;border-top:1px solid var(--linha)}
+.res div{font-size:.64rem;text-transform:uppercase;letter-spacing:.09em;color:var(--fraco)}
+.res b{display:block;font-family:var(--mono);font-size:1.02rem;color:var(--texto);margin-top:3px;letter-spacing:0}
+.log{max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+.li{font-size:.78rem;padding:8px 11px;background:var(--noite);border-radius:8px;border-left:3px solid var(--linha);line-height:1.45}
 .li.craque{border-left-color:var(--craque)}.li.mediano{border-left-color:var(--mediano)}.li.bagre{border-left-color:var(--bagre)}
 .li.nada{color:var(--fraco);font-style:italic}
-.vazio{color:var(--fraco);font-size:.84rem;font-style:italic}
-.estilos{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:20px 0}
-.est{border:1px solid var(--linha);background:var(--noite);border-radius:14px;padding:18px;cursor:pointer;text-align:left}
-.est:hover{border-color:var(--ouro)}
-.est.sel{border-color:var(--ouro);background:rgba(255,210,63,.08)}
-.est h3{font-family:var(--display);text-transform:uppercase;font-size:1.05rem;margin-bottom:7px;color:var(--ouro)}
-.est p{font-size:.82rem;color:var(--fraco);line-height:1.5}
-.placar{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center;background:var(--noite);border-radius:14px;padding:20px;margin-bottom:16px}
-.placar .nome{font-weight:800;font-size:.95rem;text-align:center}
-.placar .g{font-family:var(--display);font-size:3.2rem;color:var(--ouro);text-align:center;line-height:1}
-.relogio{font-family:var(--mono);font-size:1.1rem;color:var(--ciano);text-align:center}
-.narr{max-height:340px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;background:var(--noite);border-radius:12px;padding:14px}
-.ev{font-size:.83rem;padding:8px 11px;border-radius:8px;background:var(--alto);border-left:3px solid var(--linha);line-height:1.45}
+.vazio{color:var(--fraco);font-size:.83rem;font-style:italic}
+.placar{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;background:var(--noite);border-radius:14px;padding:16px;margin-bottom:14px}
+.placar .nome{font-weight:800;font-size:.92rem;text-align:center}
+.placar .g{font-family:var(--display);font-size:3rem;color:var(--ouro);text-align:center;line-height:1}
+.relogio{font-family:var(--mono);font-size:1rem;color:var(--ciano);text-align:center}
+.campo-svg{width:100%;border-radius:14px;overflow:hidden;background:#0d3b1e;margin-bottom:14px;display:block}
+.narr{max-height:230px;overflow-y:auto;display:flex;flex-direction:column;gap:5px;background:var(--noite);border-radius:12px;padding:12px}
+.ev{font-size:.81rem;padding:7px 10px;border-radius:8px;background:var(--alto);border-left:3px solid var(--linha);line-height:1.45}
 .ev.gol{border-left-color:var(--ouro);color:var(--ouro);font-weight:600}
 .ev.defesa{border-left-color:var(--ciano)}
 .ev.marco{border-left-color:var(--fraco);color:var(--fraco);font-style:italic;background:transparent}
 .ev.pen{border-left-color:var(--mediano)}
-.fim{text-align:center;max-width:800px;margin:30px auto}
-.tfim{font-family:var(--display);font-size:clamp(1.8rem,6vw,3rem);text-transform:uppercase;color:var(--ouro);line-height:1.05;margin-bottom:8px}
-.mfim{color:var(--fraco);margin-bottom:22px;font-size:.92rem;line-height:1.6}
-.conex{position:fixed;bottom:14px;right:14px;font-size:.71rem;color:var(--fraco);background:var(--painel);border:1px solid var(--linha);
- border-radius:99px;padding:6px 13px;display:none;align-items:center;gap:8px;z-index:60}
+.fim{text-align:center;max-width:860px;margin:26px auto}
+.tfim{font-family:var(--display);font-size:clamp(1.7rem,5.5vw,2.8rem);text-transform:uppercase;color:var(--ouro);line-height:1.05;margin-bottom:8px}
+.mfim{color:var(--fraco);margin-bottom:16px;font-size:.9rem;line-height:1.6}
+.serie{display:inline-flex;gap:14px;align-items:center;background:var(--noite);border:1px solid var(--linha);border-radius:99px;padding:10px 22px;margin-bottom:20px;font-size:.88rem}
+.serie b{font-family:var(--mono);font-size:1.3rem;color:var(--ouro)}
+.conex{position:fixed;bottom:12px;right:12px;font-size:.7rem;color:var(--fraco);background:var(--painel);border:1px solid var(--linha);border-radius:99px;padding:6px 13px;display:none;align-items:center;gap:8px;z-index:60}
 .conex.ruim{border-color:var(--bagre);color:var(--bagre)}.conex.ruim .pulso{background:var(--bagre)}
-.alerta{max-width:560px;margin:56px auto;padding:26px;border-radius:16px;background:var(--painel);border:1px solid var(--bagre);line-height:1.6;font-size:.92rem}
-.alerta h2{font-family:var(--display);text-transform:uppercase;color:var(--bagre);margin-bottom:10px;font-size:1.25rem}
+.guia{text-align:left;line-height:1.65;font-size:.9rem}
+.guia h3{font-family:var(--display);text-transform:uppercase;font-size:1.1rem;color:var(--ouro);margin:22px 0 8px}
+.guia h3:first-child{margin-top:0}
+.guia p{margin-bottom:10px;color:var(--texto)}
+.guia ul{margin:0 0 12px 20px;color:var(--fraco)}
+.guia li{margin-bottom:5px}
+.guia strong{color:var(--texto)}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header>
- <h1>Leilão de <em>Futebol</em></h1>
- <p class="tag">Dois técnicos · Um mercado · Uma partida</p>
-</header>
+<header><h1>Leilão do <em>Futebol GR</em></h1><p class="tag">Monte o time · Vença o leilão · Ganhe o jogo</p></header>
 
-
-<div class="tela on" id="tModo">
- <div class="caixa"><h2>Entrar em campo</h2>
+<div class="tela on" id="tModo"><div class="caixa">
+ <h2>Entrar em campo</h2>
  <p class="sub">Um cria a sala e passa o código de seis letras. O outro entra com ele.</p>
  <button class="btn btn-ouro" onclick="ir('tCriar')">Criar sala</button>
  <div class="ou">ou</div>
- <button class="btn btn-ciano" onclick="ir('tEntrar')">Entrar com código</button></div>
-</div>
+ <button class="btn btn-ciano" onclick="ir('tEntrar')">Entrar com código</button>
+ <button class="btn btn-fant" style="margin-top:16px" onclick="ir('tGuia')">Guia do jogo</button>
+</div></div>
 
-<div class="tela" id="tCriar">
- <div class="caixa"><h2>Criar sala</h2>
- <p class="sub">As regras rodam nesta aba. Mantenha-a aberta até o apito final.</p>
- <div class="campo"><label for="nomeH">Seu nome</label><input type="text" id="nomeH" maxlength="24" placeholder="Técnico 1"></div>
- <div class="campo"><label for="orc">Orçamento de cada técnico</label><input type="number" id="orc" value="100" min="20" max="999">
- <p class="ajuda">Em milhões. Os dois começam iguais.</p></div>
+<div class="tela" id="tCriar"><div class="caixa larga">
+ <h2>Criar sala</h2>
+ <p class="sub">Cada opção muda o jogo de um jeito. A descrição abaixo de cada uma explica como.</p>
+
+ <div class="campo"><label for="nomeH">Seu nome</label>
+  <input type="text" id="nomeH" maxlength="24" placeholder="Técnico 1"></div>
+
+ <div class="campo"><label for="orc">Orçamento de cada técnico</label>
+  <p class="exp">Em milhões, igual para os dois. Orçamento apertado obriga a escolher entre um craque e três medianos. Folgado, o leilão vira disputa de quem quer mais.</p>
+  <input type="number" id="orc" value="150" min="20" max="9999"></div>
+
+ <div class="campo"><label>Tamanho do time</label>
+  <p class="exp">Quantas posições você precisa preencher. Quanto maior o time, mais longo o leilão e mais decisões pela frente.</p>
+  <div class="opts" id="optTamanho">
+   <button type="button" class="opt sel" data-v="5"><b>5 posições</b><span>Partida rápida, cerca de 25 cartas. Cada erro pesa muito.</span></button>
+   <button type="button" class="opt" data-v="7"><b>7 posições</b><span>Meio-termo. Já dá para montar defesa e ataque de verdade.</span></button>
+   <button type="button" class="opt" data-v="11"><b>11 posições</b><span>Time completo, cerca de 36 cartas. Leilão longo e estratégico.</span></button>
+  </div></div>
+
+ <div class="campo"><label>Sua formação</label>
+  <p class="exp">Define quais posições você precisa comprar. Cada técnico escolhe a sua, e o baralho é montado somando as duas.</p>
+  <div class="opts" id="optFormacao"></div></div>
+
+ <div class="campo"><label>Formato do confronto</label>
+  <p class="exp">Numa série, vocês repetem o leilão a cada partida com um baralho novo. Quem chegar primeiro à metade mais um leva o título.</p>
+  <div class="opts" id="optSerie">
+   <button type="button" class="opt sel" data-v="1"><b>Partida única</b><span>Um leilão, um jogo, acabou.</span></button>
+   <button type="button" class="opt" data-v="3"><b>Melhor de 3</b><span>Quem vencer duas leva.</span></button>
+   <button type="button" class="opt" data-v="5"><b>Melhor de 5</b><span>Quem vencer três leva.</span></button>
+   <button type="button" class="opt" data-v="7"><b>Melhor de 7</b><span>Quem vencer quatro leva. Série longa.</span></button>
+  </div></div>
+
+ <div class="campo"><label>De onde vêm os jogadores</label>
+  <p class="exp">Marque as listas que entram no baralho. Misturar listas de portes diferentes cria armadilha: o craque de uma liga menor pode valer menos que o mediano de uma liga grande.</p>
+  <div class="ligas" id="optLigas"></div></div>
+
  <button class="btn btn-ouro" onclick="criar()">Gerar código</button>
- <button class="btn btn-fant" onclick="ir('tModo')">Voltar</button></div>
-</div>
+ <button class="btn btn-fant" onclick="ir('tModo')">Voltar</button>
+</div></div>
 
-<div class="tela" id="tEspera">
- <div class="caixa"><h2>Sala aberta</h2>
- <p class="sub">Passe o código. O leilão começa quando ele entrar.</p>
+<div class="tela" id="tEspera"><div class="caixa">
+ <h2>Sala aberta</h2><p class="sub">Passe o código. O leilão começa quando ele entrar.</p>
  <div class="codbox"><div class="r">Código da sala</div><div class="cod" id="codTela">——————</div></div>
  <button class="btn btn-ciano" id="btnCopiar" onclick="copiar()">Copiar código</button>
- <div class="esp"><span class="pulso"></span>Esperando o segundo técnico…</div></div>
-</div>
+ <div class="esp"><span class="pulso"></span>Esperando o segundo técnico…</div>
+</div></div>
 
-<div class="tela" id="tEntrar">
- <div class="caixa"><h2>Entrar na sala</h2><p class="sub">Digite o código que seu amigo gerou.</p>
+<div class="tela" id="tEntrar"><div class="caixa larga">
+ <h2>Entrar na sala</h2><p class="sub">Digite o código. O tamanho do time e o formato já foram definidos por quem criou; você escolhe a sua formação.</p>
  <div class="campo"><label for="codIn">Código</label>
- <input type="text" id="codIn" maxlength="6" placeholder="ABC123" style="text-transform:uppercase;font-family:var(--mono);font-size:1.45rem;letter-spacing:.22em;text-align:center"></div>
+  <input type="text" id="codIn" maxlength="6" placeholder="ABC123" style="text-transform:uppercase;font-family:var(--mono);font-size:1.4rem;letter-spacing:.2em;text-align:center" oninput="buscarSala()"></div>
  <div class="campo"><label for="nomeG">Seu nome</label><input type="text" id="nomeG" maxlength="24" placeholder="Técnico 2"></div>
+ <div class="campo" id="campoFormG" style="display:none"><label>Sua formação</label>
+  <p class="exp" id="expFormG"></p>
+  <div class="opts" id="optFormacaoG"></div></div>
  <button class="btn btn-ciano" id="btnEntrar" onclick="entrar()">Entrar</button>
  <p class="aviso" id="avEntrar"></p>
- <button class="btn btn-fant" onclick="ir('tModo')">Voltar</button></div>
-</div>
+ <button class="btn btn-fant" onclick="ir('tModo')">Voltar</button>
+</div></div>
 
-<div class="tela" id="tJogo">
- <div class="mesa">
-  <div>
-   <div class="bloco">
-    <div class="sit espera" id="sit">Conectando…</div>
-    <div class="contador" id="contador">—</div>
-    <div class="carta" id="carta">
-     <div class="eyebrow" id="cpos">—</div>
-     <div class="cnome" id="cnome">—</div>
-     <div class="crow"><span class="selo" id="cselo">—</span><span class="ovr" id="covr">—</span></div>
-    </div>
-    <div id="areaLance">
-     <div class="lance"><div class="r">Lance atual</div><div class="v" id="lv">0</div><div class="d" id="ld">Ninguém deu lance</div></div>
-     <div class="rap" id="rap">
-      <button data-inc="1">Cobrir</button><button data-inc="5">+5</button>
-      <button data-inc="10">+10</button><button data-inc="25">+25</button>
-     </div>
-     <div class="ctrl">
-      <input type="number" id="meuLance" min="1" placeholder="Valor do lance">
-      <button class="btn btn-ouro" id="btnLance" onclick="darLance()">Dar lance</button>
-      <button class="btn btn-fant" id="btnPassar" onclick="passar()">Passar</button>
-     </div>
-     <p class="aviso" id="avJogo"></p>
-    </div>
-    <div id="areaEscalar" style="display:none"><div class="escolha" id="escolha"></div></div>
+<div class="tela" id="tGuia"><div class="caixa larga"><div class="guia" id="guiaTexto"></div>
+ <button class="btn btn-ouro" style="margin-top:22px" onclick="ir('tModo')">Voltar ao menu</button></div></div>
+
+<div class="tela" id="tJogo"><div class="mesa">
+ <div>
+  <div class="bloco">
+   <div class="sit espera" id="sit">Conectando…</div>
+   <div class="contador" id="contador">—</div>
+   <div class="carta" id="carta">
+    <div class="eyebrow" id="cpos">—</div>
+    <div class="cnome" id="cnome">—</div>
+    <div class="cclube" id="cclube"></div>
+    <div class="crow"><span class="selo" id="cselo">—</span><span class="ovr" id="covr">—</span></div>
    </div>
-   <div class="bloco"><div class="btit">Histórico do mercado</div>
-    <div class="log" id="log"><p class="vazio">O leilão ainda não teve movimento.</p></div></div>
+   <div id="areaLance">
+    <div class="lance"><div class="r">Lance atual</div><div class="v" id="lv">0</div><div class="d" id="ld">Ninguém deu lance</div></div>
+    <div class="rap" id="rap">
+     <button data-inc="1">Cobrir</button><button data-inc="5">+5</button>
+     <button data-inc="10">+10</button><button data-inc="25">+25</button></div>
+    <div class="ctrl">
+     <input type="number" id="meuLance" min="1" placeholder="Valor do lance">
+     <button class="btn btn-ouro" id="btnLance" onclick="darLance()">Dar lance</button>
+     <button class="btn btn-fant" id="btnPassar" onclick="passar()">Passar</button></div>
+    <p class="aviso" id="avJogo"></p>
+   </div>
+   <div id="areaEscalar" style="display:none"><div class="escolha" id="escolha"></div></div>
   </div>
-  <div class="bloco"><div class="btit">Os dois elencos</div>
-   <div class="duelo"><div class="tec eu" id="boxEu"></div><div class="tec" id="boxEle"></div></div></div>
+  <div class="bloco"><div class="btit">Histórico do mercado</div>
+   <div class="log" id="log"><p class="vazio">O leilão ainda não teve movimento.</p></div></div>
  </div>
-</div>
+ <div class="bloco"><div class="btit">Os dois elencos</div>
+  <div class="duelo"><div class="tec eu" id="boxEu"></div><div class="tec" id="boxEle"></div></div></div>
+</div></div>
 
-<div class="tela" id="tTatica">
- <div class="caixa" style="max-width:760px">
-  <h2>Escolha o estilo</h2>
-  <p class="sub">O leilão acabou. Antes do apito, defina como seu time entra em campo. Os dois escolhem em segredo.</p>
-  <div class="estilos" id="estilos">
-   <button class="est" data-e="ofensivo"><h3>Ofensivo</h3><p>Cria muito mais chances e deixa a defesa exposta. Contra outro ofensivo, vira festival de gols.</p></button>
-   <button class="est sel" data-e="equilibrado"><h3>Equilibrado</h3><p>Sem bônus e sem risco. O time joga exatamente o que o elenco vale.</p></button>
-   <button class="est" data-e="defensivo"><h3>Defensivo</h3><p>Cria menos, mas o goleiro rende mais e o adversário desperdiça. É o antídoto do ofensivo.</p></button>
-  </div>
-  <button class="btn btn-ouro" id="btnEstilo" onclick="confirmarEstilo()">Confirmar e ir para o jogo</button>
-  <p class="esp" id="espTatica" style="display:none"><span class="pulso"></span>Aguardando o adversário escolher…</p>
- </div>
-</div>
+<div class="tela" id="tTatica"><div class="caixa larga">
+ <h2>Escolha o estilo</h2>
+ <p class="sub">O leilão acabou. Antes do apito, defina como seu time entra em campo. Os dois escolhem em segredo, e o adversário só descobre no fim.</p>
+ <div class="opts" id="optEstilo" style="margin-bottom:20px"></div>
+ <button class="btn btn-ouro" id="btnEstilo" onclick="confirmarEstilo()">Confirmar e ir para o jogo</button>
+ <p class="esp" id="espTatica" style="display:none"><span class="pulso"></span>Aguardando o adversário escolher…</p>
+</div></div>
 
-<div class="tela" id="tPartida">
- <div class="bloco" style="max-width:820px;margin:0 auto">
-  <div class="placar">
-   <div><div class="nome" id="pn1">—</div><div class="pill est" id="pe1" style="display:inline-block;margin-top:6px">—</div></div>
-   <div style="text-align:center"><div class="g" id="pg"><span id="pg1">0</span> — <span id="pg2">0</span></div>
-    <div class="relogio" id="relogio">0'</div></div>
-   <div><div class="nome" id="pn2">—</div><div class="pill est" id="pe2" style="display:inline-block;margin-top:6px">—</div></div>
-  </div>
-  <div class="narr" id="narr"></div>
-  <button class="btn btn-fant" style="margin-top:14px" id="btnPular" onclick="pular()">Pular para o resultado</button>
+<div class="tela" id="tPartida"><div class="bloco" style="max-width:880px;margin:0 auto">
+ <div class="placar">
+  <div><div class="nome" id="pn1">—</div><div class="pill form" id="pe1" style="display:inline-block;margin-top:5px">—</div></div>
+  <div style="text-align:center"><div class="g"><span id="pg1">0</span> — <span id="pg2">0</span></div>
+   <div class="relogio" id="relogio">0'</div></div>
+  <div><div class="nome" id="pn2">—</div><div class="pill form" id="pe2" style="display:inline-block;margin-top:5px">—</div></div>
  </div>
-</div>
+ <svg class="campo-svg" id="campo" viewBox="0 0 100 62" preserveAspectRatio="xMidYMid meet"></svg>
+ <div class="narr" id="narr"></div>
+ <button class="btn btn-fant" style="margin-top:12px" id="btnPular">Pular para o resultado</button>
+</div></div>
 
-<div class="tela" id="tFim">
- <div class="fim">
-  <div class="tfim" id="tituloFim">—</div>
-  <p class="mfim" id="motivoFim"></p>
-  <div class="duelo" id="dueloFim"></div>
-  <button class="btn btn-ouro" style="max-width:280px;margin:26px auto 0" onclick="location.reload()">Novo leilão</button>
+<div class="tela" id="tFim"><div class="fim">
+ <div class="tfim" id="tituloFim">—</div>
+ <p class="mfim" id="motivoFim"></p>
+ <div id="serieBox"></div>
+ <div class="duelo" id="dueloFim"></div>
+ <div style="max-width:320px;margin:24px auto 0">
+  <button class="btn btn-ouro" id="btnRevanche" onclick="revanche()">Jogar de novo</button>
+  <button class="btn btn-fant" onclick="location.reload()">Sair para o menu</button>
  </div>
-</div>
+</div></div>
 </div>
 
 <div class="conex" id="conex"><span class="pulso"></span><span id="conexTxt">Conectado</span></div>
@@ -263,124 +295,136 @@ h1 em{font-style:normal;color:var(--ouro)}
 <script src="/socket.io/socket.io.js"></script>
 <script>
 "use strict";
-
-const POS=["goleiro","zagueiro","meia","ponta","centroavante"];
-const ROT={goleiro:"Goleiro",zagueiro:"Zagueiro",meia:"Meia",ponta:"Ponta",centroavante:"Centroavante"};
-const ESTILOS={ofensivo:{rot:"Ofensivo"},equilibrado:{rot:"Equilibrado"},defensivo:{rot:"Defensivo"}};
-
 const $=id=>document.getElementById(id);
 const outro=s=>s===1?2:1;
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
-const media=t=>t&&typeof t.media==="number"?t.media:0;
 
-let socket=null,meuSlot=null,E=null,animou=false,estiloEscolhido="equilibrado",reconectando=false;
+let socket=null,CFG=null,meuSlot=null,E=null,animou=false,reconectando=false;
+let sel={tamanho:5,formacao:null,serie:1,ligas:[],formacaoG:null};
 
-function ir(id){document.querySelectorAll(".tela").forEach(t=>t.classList.remove("on"));$(id).classList.add("on");}
+function ir(id){document.querySelectorAll(".tela").forEach(t=>t.classList.remove("on"));$(id).classList.add("on");window.scrollTo(0,0);}
 
-/* ---------- CRACHÁ (volta ao lugar depois de um F5) ---------- */
 const CRACHA={
- guardar(c,s,t){try{sessionStorage.setItem("leilao",JSON.stringify({codigo:c,slot:s,token:t}));}catch(e){}},
- ler(){try{return JSON.parse(sessionStorage.getItem("leilao")||"null");}catch(e){return null;}},
- limpar(){try{sessionStorage.removeItem("leilao");}catch(e){}}
-};
+ guardar(c,s,t){try{sessionStorage.setItem("lfgr",JSON.stringify({codigo:c,slot:s,token:t}));}catch(e){}},
+ ler(){try{return JSON.parse(sessionStorage.getItem("lfgr")||"null");}catch(e){return null;}},
+ limpar(){try{sessionStorage.removeItem("lfgr");}catch(e){}}};
 
 /* ---------- CONEXÃO ---------- */
-function conectar(){
- socket=io({reconnectionDelayMax:4000});
- const c=$("conex");c.style.display="flex";
- c.classList.add("ruim");$("conexTxt").textContent="Acordando o servidor…";
- let acordou=false;
- const aviso=setTimeout(()=>{if(!acordou)$("conexTxt").textContent="Servidor hibernando, aguarde até 1 minuto…";},4000);
+socket=io({reconnectionDelayMax:4000});
+(function(){const c=$("conex");c.style.display="flex";c.classList.add("ruim");
+ $("conexTxt").textContent="Acordando o servidor…";
+ setTimeout(()=>{if(!socket.connected)$("conexTxt").textContent="Servidor hibernando, aguarde até 1 minuto…";},4500);})();
 
- socket.on("connect",()=>{
-  acordou=true;clearTimeout(aviso);
-  c.classList.remove("ruim");$("conexTxt").textContent="Conectado";
-  tentarReconectar();
- });
- socket.on("disconnect",()=>{c.classList.add("ruim");$("conexTxt").textContent="Sem conexão — reconectando";});
- socket.on("recusado",d=>{const a=$("avJogo");a.textContent=d.msg;clearTimeout(window._tav);window._tav=setTimeout(()=>{a.textContent="";},3500);});
- socket.on("estado",e=>{E=e;desenhar();});
-}
-function tentarReconectar(){
+socket.on("connect",()=>{const c=$("conex");c.classList.remove("ruim");$("conexTxt").textContent="Conectado";
  const cr=CRACHA.ler();
- if(!cr||reconectando)return;
- reconectando=true;
- socket.emit("reconectar",cr,r=>{
-  reconectando=false;
-  if(r&&r.ok){meuSlot=r.slot;}
-  else CRACHA.limpar();
- });
-}
+ if(cr&&!reconectando){reconectando=true;socket.emit("reconectar",cr,r=>{reconectando=false;
+  if(r&&r.ok)meuSlot=r.slot;else CRACHA.limpar();});}});
+socket.on("disconnect",()=>{const c=$("conex");c.classList.add("ruim");$("conexTxt").textContent="Sem conexão — reconectando";});
+socket.on("recusado",d=>{$("avJogo").textContent=d.msg;clearTimeout(window._t);window._t=setTimeout(()=>$("avJogo").textContent="",3500);});
+socket.on("config",c=>{CFG=c;montarOpcoes();escreverGuia();});
+socket.on("estado",e=>{E=e;desenhar();});
 
-/* ---------- CRIAR / ENTRAR ---------- */
+/* ---------- MENU ---------- */
+function grupo(id,cb){
+ document.querySelectorAll("#"+id+" .opt").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll("#"+id+" .opt").forEach(x=>x.classList.remove("sel"));
+  b.classList.add("sel");cb(b.dataset.v);}));
+}
+function montarOpcoes(){
+ grupo("optTamanho",v=>{sel.tamanho=Number(v);montarFormacoes("optFormacao",sel.tamanho,f=>sel.formacao=f);});
+ grupo("optSerie",v=>sel.serie=Number(v));
+ montarFormacoes("optFormacao",5,f=>sel.formacao=f);
+ $("optLigas").innerHTML=CFG.ligas.map(l=>
+  `<label class="liga sel"><input type="checkbox" value="${l.chave}" checked><span>${esc(l.rot)}</span></label>`).join("");
+ document.querySelectorAll("#optLigas input").forEach(i=>i.addEventListener("change",()=>{
+  i.closest(".liga").classList.toggle("sel",i.checked);}));
+ $("optEstilo").innerHTML=Object.entries(CFG.estilos).map(([k,v],i)=>
+  `<button type="button" class="opt${i===1?" sel":""}" data-v="${k}"><b>${esc(v.rot)}</b><span>${esc(v.desc)}</span></button>`).join("");
+ grupo("optEstilo",v=>sel.estilo=v);sel.estilo="equilibrado";
+}
+function montarFormacoes(alvo,tam,cb){
+ const fs=CFG.formacoes[tam];
+ const primeira=Object.keys(fs)[0];
+ $(alvo).innerHTML=Object.entries(fs).map(([k,v],i)=>{
+  const det=Object.entries(v.slots).map(([p,n])=>n+" "+CFG.rotulos[p].toLowerCase()+(n>1?"s":"")).join(", ");
+  return `<button type="button" class="opt${i===0?" sel":""}" data-v="${k}"><b>${esc(v.rot)}</b><span>${esc(v.desc)}<br>${esc(det)}</span></button>`;
+ }).join("");
+ grupo(alvo,cb);cb(primeira);
+}
+function ligasMarcadas(){return [...document.querySelectorAll("#optLigas input:checked")].map(i=>i.value);}
+
 function criar(){
- socket.emit("criarSala",{nome:$("nomeH").value,orc:$("orc").value},r=>{
-  if(!r||!r.ok)return alert(r&&r.erro||"Não consegui abrir a sala.");
+ const ligas=ligasMarcadas();
+ if(!ligas.length){alert("Marque pelo menos uma lista de jogadores.");return;}
+ socket.emit("criarSala",{nome:$("nomeH").value,orc:$("orc").value,tamanho:sel.tamanho,
+  formacao:sel.formacao,serie:sel.serie,ligas},r=>{
+  if(!r||!r.ok)return alert((r&&r.erro)||"Não consegui abrir a sala.");
   meuSlot=r.slot;CRACHA.guardar(r.codigo,r.slot,r.token);
-  $("codTela").textContent=r.codigo;ir("tEspera");
- });
+  $("codTela").textContent=r.codigo;ir("tEspera");});
 }
 function copiar(){
  const cod=$("codTela").textContent;
- navigator.clipboard.writeText(cod).then(()=>{$("btnCopiar").textContent="Copiado";})
-  .catch(()=>{$("btnCopiar").textContent="Copie à mão: "+cod;});
- setTimeout(()=>{$("btnCopiar").textContent="Copiar código";},2200);
+ navigator.clipboard.writeText(cod).then(()=>$("btnCopiar").textContent="Copiado")
+  .catch(()=>$("btnCopiar").textContent="Copie à mão: "+cod);
+ setTimeout(()=>$("btnCopiar").textContent="Copiar código",2200);
+}
+let salaEspiada=null;
+function buscarSala(){
+ const c=($("codIn").value||"").trim().toUpperCase();
+ if(c.length!==6){$("campoFormG").style.display="none";return;}
+ // mostra as formações do tamanho padrão; o servidor valida na entrada
+ $("campoFormG").style.display="block";
+ $("expFormG").textContent="Escolha como seu time entra em campo. Se o tamanho não bater com o da sala, o servidor ajusta.";
+ if(!salaEspiada){montarFormacoes("optFormacaoG",sel.tamanho,f=>sel.formacaoG=f);salaEspiada=true;}
 }
 function entrar(){
  const cod=($("codIn").value||"").trim().toUpperCase(),av=$("avEntrar");
  if(cod.length!==6){av.textContent="O código tem 6 caracteres.";return;}
  av.textContent="Procurando a sala…";$("btnEntrar").disabled=true;
- socket.emit("entrarSala",{codigo:cod,nome:$("nomeG").value},r=>{
+ socket.emit("entrarSala",{codigo:cod,nome:$("nomeG").value,formacao:sel.formacaoG},r=>{
   $("btnEntrar").disabled=false;
   if(!r||!r.ok){av.textContent=(r&&r.erro)||"Não consegui entrar.";return;}
-  av.textContent="";meuSlot=r.slot;CRACHA.guardar(r.codigo,r.slot,r.token);ir("tJogo");
- });
+  av.textContent="";meuSlot=r.slot;CRACHA.guardar(r.codigo,r.slot,r.token);ir("tJogo");});
 }
 
 /* ---------- AÇÕES ---------- */
 function darLance(){
  const v=Math.floor(Number($("meuLance").value));
  if(!Number.isFinite(v)||v<1){$("avJogo").textContent="Digite um valor.";return;}
- $("meuLance").value="";socket.emit("lance",{valor:v});
-}
+ $("meuLance").value="";socket.emit("lance",{valor:v});}
 function passar(){socket.emit("passar");}
-function escalar(pos){socket.emit("escalar",{pos});}
-function confirmarEstilo(){
- $("btnEstilo").disabled=true;$("espTatica").style.display="block";
- socket.emit("estilo",{estilo:estiloEscolhido});
-}
-document.querySelectorAll(".est").forEach(b=>b.addEventListener("click",()=>{
- document.querySelectorAll(".est").forEach(x=>x.classList.remove("sel"));
- b.classList.add("sel");estiloEscolhido=b.dataset.e;
-}));
+function escalar(p){socket.emit("escalar",{pos:p});}
+function confirmarEstilo(){$("btnEstilo").disabled=true;$("espTatica").style.display="block";
+ socket.emit("estilo",{estilo:sel.estilo||"equilibrado"});}
+function revanche(){$("btnRevanche").disabled=true;$("btnRevanche").textContent="Aguardando o adversário…";
+ animou=false;socket.emit("revanche");}
 document.querySelectorAll("#rap button").forEach(b=>b.addEventListener("click",()=>{
- if(!E)return;socket.emit("lance",{valor:E.lance+Number(b.dataset.inc)});
-}));
-document.addEventListener("keydown",e=>{
- if(e.key!=="Enter")return;
+ if(E)socket.emit("lance",{valor:E.lance+Number(b.dataset.inc)});}));
+document.addEventListener("keydown",e=>{if(e.key!=="Enter")return;
  if($("tJogo").classList.contains("on")&&!$("btnLance").disabled)darLance();
- else if($("tEntrar").classList.contains("on"))entrar();
-});
+ else if($("tEntrar").classList.contains("on"))entrar();});
 
 /* ---------- DESENHO ---------- */
 function desenhar(){
- if(!E||!meuSlot)return;
+ if(!E||!meuSlot||!CFG)return;
  if(E.status==="esperando")return;
  if(E.status==="fim")return fimDeJogo();
  if(E.status==="partida")return partida();
  if(E.status==="tatica"){
-  if(!$("tTatica").classList.contains("on"))ir("tTatica");
+  if(!$("tTatica").classList.contains("on")){ir("tTatica");$("btnEstilo").disabled=false;$("espTatica").style.display="none";}
   if(E.t[meuSlot].estiloEscolhido){$("btnEstilo").disabled=true;$("espTatica").style.display="block";}
-  return;
- }
+  return;}
  if(!$("tJogo").classList.contains("on"))ir("tJogo");
 
  const eu=E.t[meuSlot],ele=E.t[outro(meuSlot)],c=E.carta;
  if(!eu||!ele||!c)return;
+ const R=CFG.rotulos;
 
- $("contador").textContent=`Carta ${E.idx+1} de ${E.total} · ainda vêm ${E.restamMesmaPos} de ${ROT[c.pos].toLowerCase()}`;
- $("cpos").textContent=ROT[c.pos];
+ $("contador").textContent=`Carta ${E.idx+1} de ${E.total} · ainda vêm ${E.restamMesmaPos} de ${R[c.pos].toLowerCase()}`
+  +(E.serie.total>1?` · jogo ${E.serie.atual} da série`:"");
+ $("cpos").textContent=R[c.pos];
  $("cnome").textContent=c.n;
+ $("cclube").textContent=c.clube?"("+c.clube+")":"";
  $("cselo").textContent=c.tier;$("cselo").className="selo "+c.tier;
  $("covr").textContent=c.ov+" OVR";
  $("carta").className="carta "+c.tier;
@@ -395,14 +439,14 @@ function desenhar(){
   $("sit").textContent=meu?`Você arrematou ${E.pend.carta.n}. Escolha onde escalar.`
                           :`${ele.nome} está escolhendo onde escalar ${E.pend.carta.n}.`;
   $("escolha").innerHTML=meu?E.pend.ops.map(o=>
-   `<button onclick="escalar('${o.pos}')"><span>${ROT[o.pos]}</span>`+
+   `<button onclick="escalar('${o.pos}')"><span>${R[o.pos]}</span>`+
    (o.d===0?`<span class="pnat">natural · ${o.ov} OVR</span>`
            :`<span class="ppen">fora de posição · ${o.ov} OVR (−${E.pend.carta.ov-o.ov})</span>`)+
    `</button>`).join(""):`<p class="vazio">Aguardando…</p>`;
  }else{
   $("lv").textContent=E.lance;
   $("ld").textContent=E.lanceDe?`Lance de ${E.t[E.lanceDe].nome}`:"Ninguém deu lance";
-  const cheio=Object.keys(eu.time).length>=5;
+  const cheio=eu.escalados>=eu.total;
   let cl="acao",txt;
   if(!ele.online){cl="espera";txt=`${ele.nome} caiu da conexão. Assim que voltar, o leilão continua.`;}
   else if(cheio){cl="espera";txt=`Seu time está completo. ${ele.nome} disputa o resto sozinho.`;}
@@ -412,16 +456,12 @@ function desenhar(){
   else if(ele.passou){txt=`${ele.nome} passou. Qualquer lance seu leva o jogador.`;}
   else txt="Leilão aberto. Dê o primeiro lance ou passe.";
   $("sit").className="sit "+cl;$("sit").textContent=txt;
-
   const trava=eu.passou||cheio||!ele.online;
-  $("btnLance").disabled=trava;
-  $("btnPassar").disabled=trava||E.lanceDe===meuSlot;
-  $("meuLance").disabled=trava;
-  $("meuLance").min=E.lance+1;$("meuLance").placeholder=`Mais que ${E.lance}`;
+  $("btnLance").disabled=trava;$("btnPassar").disabled=trava||E.lanceDe===meuSlot;
+  $("meuLance").disabled=trava;$("meuLance").min=E.lance+1;$("meuLance").placeholder=`Mais que ${E.lance}`;
   document.querySelectorAll("#rap button").forEach(b=>{
    b.disabled=trava||(E.lance+Number(b.dataset.inc))>eu.saldo;});
  }
-
  $("boxEu").innerHTML=cartao(eu,true);
  $("boxEle").innerHTML=cartao(ele,false);
  $("log").innerHTML=E.log.length?E.log.map(i=>`<div class="li ${i.tier}">${esc(i.txt)}</div>`).join("")
@@ -429,62 +469,116 @@ function desenhar(){
 }
 
 function cartao(t,souEu){
- const slots=POS.map(p=>{
-  const j=t.time[p];
-  return `<div class="slot ${j?"ok "+j.tier:""}"><span class="r">${ROT[p]}</span><span class="v">${
-   j?esc(j.nome)+`<span class="n">${j.overall} OVR</span>`+(j.fora?`<span class="fora">fora de posição · era ${ROT[j.posOrig].toLowerCase()}</span>`:"")
-    :"—"}</span></div>`;
- }).join("");
- const tags=(souEu?'<span class="pill">Você</span>':"")+(t.online?"":'<span class="pill off">Offline</span>');
+ const R=CFG.rotulos,linhas=[];
+ for(const p of CFG.posicoes){
+  const n=t.slots[p]||0;if(!n)continue;
+  const lista=t.time[p]||[];
+  for(let i=0;i<n;i++){
+   const j=lista[i];
+   linhas.push(`<div class="slot ${j?"ok "+j.tier:""}"><span class="r">${R[p]}</span><span class="v">${
+    j?esc(j.nome)+(j.clube?` <span class="n">${esc(j.clube)}</span>`:"")+`<span class="n">${j.overall} OVR</span>`
+      +(j.fora?`<span class="fora">fora de posição</span>`:"")
+     :"—"}</span></div>`);
+  }
+ }
+ const tags=(souEu?'<span class="pill">Você</span>':"")+(t.online?"":'<span class="pill off">Offline</span>')
+  +`<span class="pill form">${esc((CFG.formacoes[t.tamanho][t.formacao]||{}).rot||t.formacao)}</span>`;
  return `<div class="tnome">${esc(t.nome||"…")}${tags}</div>
-  <div class="saldo">${t.saldo} mi</div><div class="esq">${slots}</div>
-  <div class="res"><div>Overall médio<b>${media(t)||"--"}</b></div><div>Gasto<b>${t.gasto} mi</b></div></div>`;
+  <div class="saldo">${t.saldo} mi</div><div class="prog">${t.escalados} de ${t.total} posições</div>
+  <div class="esq">${linhas.join("")}</div>
+  <div class="res"><div>Overall médio<b>${t.media||"--"}</b></div><div>Gasto<b>${t.gasto} mi</b></div></div>`;
+}
+
+/* ---------- CAMPO ANIMADO ---------- */
+const X={goleiro:6,zagueiro:20,lateral:25,volante:38,meia:50,ponta:65,centroavante:76};
+function pontos(snap,lado){
+ const out=[];
+ for(const p of CFG.posicoes){
+  const lista=snap.time[p]||[];
+  lista.forEach((j,i)=>{
+   const n=lista.length;
+   let y=31+(i-(n-1)/2)*(p==="lateral"?21:p==="goleiro"?0:13);
+   if(p==="lateral")y=i===0?9:53;
+   const bx=X[p]||40;
+   out.push({x:lado===1?bx:100-bx,y:Math.max(7,Math.min(55,y)),j,p});
+  });
+ }
+ return out;
+}
+function desenharCampo(){
+ const r=E.res;if(!r||!r.times)return;
+ const a=pontos(r.times[1],1),b=pontos(r.times[2],2);
+ const g=[];
+ g.push('<rect x="0" y="0" width="100" height="62" fill="#0d3b1e"/>');
+ for(let i=0;i<10;i++)g.push(`<rect x="${i*10}" y="0" width="10" height="62" fill="${i%2?"#0f4423":"#0d3b1e"}"/>`);
+ g.push('<g stroke="rgba(255,255,255,.35)" stroke-width=".4" fill="none">');
+ g.push('<rect x="2" y="2" width="96" height="58"/><line x1="50" y1="2" x2="50" y2="60"/>');
+ g.push('<circle cx="50" cy="31" r="8"/><rect x="2" y="17" width="10" height="28"/><rect x="88" y="17" width="10" height="28"/>');
+ g.push('<rect x="2" y="25" width="4" height="12"/><rect x="94" y="25" width="4" height="12"/></g>');
+ const bola=(pts,cor)=>pts.map(p=>
+  `<g class="jog" data-x="${p.x}" data-y="${p.y}"><circle cx="${p.x}" cy="${p.y}" r="2.1" fill="${cor}" stroke="rgba(0,0,0,.4)" stroke-width=".3"/>`+
+  `<text x="${p.x}" y="${p.y+4.6}" font-size="2.1" fill="rgba(255,255,255,.85)" text-anchor="middle" font-family="Inter,sans-serif">${esc(p.j.nome.split(" ")[0].slice(0,9))}</text></g>`).join("");
+ g.push(bola(a,"#ffd23f"));
+ g.push(bola(b,"#00d4ff"));
+ g.push('<circle id="bola" cx="50" cy="31" r="1.5" fill="#fff" stroke="#000" stroke-width=".3"/>');
+ g.push('<text id="flash" x="50" y="34" font-size="9" fill="#ffd23f" text-anchor="middle" font-family="Anton,sans-serif" opacity="0"></text>');
+ $("campo").innerHTML=g.join("");
+}
+function moverBola(ev){
+ const b=document.getElementById("bola");if(!b)return;
+ let x=50,y=31;
+ if(ev.tipo==="gol")      x=ev.time===1?95:5;
+ else if(ev.tipo==="defesa") x=ev.time===1?88:12;
+ else if(ev.tipo==="perdida")x=ev.time===1?80:20;
+ else if(ev.tipo==="pen")    x=ev.time===1?90:10;
+ y=12+Math.random()*38;
+ b.style.transition="cx .5s ease,cy .5s ease";
+ b.setAttribute("cx",x);b.setAttribute("cy",y);
+ if(ev.tipo==="gol"){
+  const f=document.getElementById("flash");
+  f.textContent="GOL!";f.setAttribute("opacity","1");
+  setTimeout(()=>f.setAttribute("opacity","0"),900);
+ }
 }
 
 /* ---------- PARTIDA ---------- */
 let animTimer=null;
 function partida(){
  if(!$("tPartida").classList.contains("on"))ir("tPartida");
- if(animou)return;
- animou=true;
+ if(animou)return;animou=true;
  const r=E.res;
  $("pn1").textContent=E.t[1].nome;$("pn2").textContent=E.t[2].nome;
- $("pe1").textContent=ESTILOS[r.estilos[1]].rot;$("pe2").textContent=ESTILOS[r.estilos[2]].rot;
+ $("pe1").textContent=CFG.estilos[r.estilos[1]].rot;$("pe2").textContent=CFG.estilos[r.estilos[2]].rot;
+ $("pg1").textContent="0";$("pg2").textContent="0";
+ desenharCampo();
  const narr=$("narr");narr.innerHTML="";
  let i=0,g1=0,g2=0,rel=0;
  const ultimo=r.linha[r.linha.length-1].min||90;
- const TOTAL=22000,TICK=110,passo=ultimo/(TOTAL/TICK);
+ const TICK=110,passo=ultimo/(24000/TICK);
  function mostrar(ate){
   while(i<r.linha.length&&r.linha[i].min<=ate){
    const e=r.linha[i];
    if(e.gol){if(e.time===1)g1++;else g2++;$("pg1").textContent=g1;$("pg2").textContent=g2;}
+   if(e.tipo!=="marco")moverBola(e);
    const d=document.createElement("div");
    d.className="ev "+(e.tipo==="gol"?"gol":e.tipo==="marco"?"marco":e.tipo==="defesa"?"defesa":e.tipo==="pen"?"pen":"");
    d.textContent=(e.tipo==="marco"||e.tipo==="pen"?"":e.min+"' — ")+e.txt;
    narr.appendChild(d);narr.scrollTop=narr.scrollHeight;i++;
   }
  }
- function fim(){
-  clearInterval(animTimer);animTimer=null;mostrar(9999);
-  $("pg1").textContent=r.g1;$("pg2").textContent=r.g2;
-  $("relogio").textContent="Fim";
-  $("btnPular").textContent="Ver o resultado";
-  $("btnPular").onclick=()=>fimDeJogo(true);
- }
- animTimer=setInterval(()=>{
-  rel+=passo;
+ function fim(){clearInterval(animTimer);animTimer=null;mostrar(9999);
+  $("pg1").textContent=r.g1;$("pg2").textContent=r.g2;$("relogio").textContent="Fim";
+  $("btnPular").textContent="Ver o resultado";$("btnPular").onclick=()=>fimDeJogo(true);}
+ animTimer=setInterval(()=>{rel+=passo;
   if(rel>=ultimo){fim();return;}
-  $("relogio").textContent=Math.floor(rel)+"'";mostrar(rel);
- },TICK);
+  $("relogio").textContent=Math.floor(rel)+"'";mostrar(rel);},TICK);
  $("btnPular").onclick=fim;
 }
-function pular(){if(animTimer)clearInterval(animTimer);}
 
 function fimDeJogo(forcado){
  if(!forcado&&E.status==="partida")return;
- CRACHA.limpar();
  ir("tFim");
- const r=E.res;
+ const r=E.res,s=r.serie||{total:1,vitorias:{1:0,2:0}};
  if(r.wo){
   $("tituloFim").textContent=r.venc?`${E.t[r.venc].nome} venceu`:"Empate";
   $("motivoFim").textContent=r.motivo;
@@ -492,17 +586,75 @@ function fimDeJogo(forcado){
   $("tituloFim").textContent=`${E.t[r.venc].nome} venceu por ${r.g1} a ${r.g2}`;
   let m=`Decidido no ${r.decidido}.`;
   if(r.pen)m+=` Nos pênaltis, ${r.pen.p1} a ${r.pen.p2}.`;
-  m+=` ${E.t[1].nome} jogou ${ESTILOS[r.estilos[1]].rot.toLowerCase()}, ${E.t[2].nome} jogou ${ESTILOS[r.estilos[2]].rot.toLowerCase()}.`;
-  m+=` Overall médio: ${media(E.t[1])} contra ${media(E.t[2])}. Caixa que sobrou: ${E.t[1].saldo} mi e ${E.t[2].saldo} mi.`;
+  m+=` ${E.t[1].nome} jogou ${CFG.estilos[r.estilos[1]].rot.toLowerCase()}, ${E.t[2].nome} jogou ${CFG.estilos[r.estilos[2]].rot.toLowerCase()}.`;
+  m+=` Overall médio: ${r.times[1].media} contra ${r.times[2].media}.`;
   $("motivoFim").textContent=m;
  }
- $("dueloFim").innerHTML=
-  `<div class="tec ${meuSlot===1?"eu":""}">${cartao(E.t[1],meuSlot===1)}</div>
-   <div class="tec ${meuSlot===2?"eu":""}">${cartao(E.t[2],meuSlot===2)}</div>`;
+ if(s.total>1){
+  $("serieBox").innerHTML=`<div class="serie"><span>${esc(E.t[1].nome)}</span><b>${s.vitorias[1]}</b>
+   <span style="color:var(--fraco)">série de ${s.total} · precisa de ${s.precisa}</span>
+   <b>${s.vitorias[2]}</b><span>${esc(E.t[2].nome)}</span></div>`;
+ }else $("serieBox").innerHTML="";
+ const campeao=s.campeao;
+ if(campeao){
+  $("tituloFim").textContent=`${E.t[campeao].nome} é campeão da série`;
+  $("btnRevanche").style.display="none";
+ }else{
+  $("btnRevanche").style.display="block";
+  $("btnRevanche").disabled=false;
+  $("btnRevanche").textContent=s.total>1?`Jogar a partida ${s.atual+1}`:"Jogar de novo";
+  if(E.serie&&E.serie.revanche&&E.serie.revanche[meuSlot]){
+   $("btnRevanche").disabled=true;$("btnRevanche").textContent="Aguardando o adversário…";}
+ }
+ $("dueloFim").innerHTML=[1,2].map(k=>{
+  const t={...E.t[k],time:r.times[k].time,media:r.times[k].media};
+  return `<div class="tec ${meuSlot===k?"eu":""}">${cartao(t,meuSlot===k)}</div>`;}).join("");
 }
 
-conectar();
+/* ---------- GUIA ---------- */
+function escreverGuia(){
+ $("guiaTexto").innerHTML=`
+<h3>A ideia</h3>
+<p>Dois técnicos disputam um leilão de jogadores com o mesmo orçamento. As cartas aparecem uma a uma, e quem der o maior lance leva. Quando os dois times estiverem completos, o jogo simula uma partida de verdade e alguém sai campeão.</p>
 
+<h3>Como funciona o leilão</h3>
+<p>Uma carta por vez. Você pode dar lance ou passar.</p>
+<ul>
+<li><strong>Passar é definitivo.</strong> Saiu da disputa daquela carta, não volta. Pense antes.</li>
+<li>Se você está com o lance mais alto e o adversário passa, o jogador é seu na hora.</li>
+<li>Se os dois passarem sem nenhum lance, a carta some do mercado.</li>
+<li>Os botões de lance rápido — Cobrir, +5, +10, +25 — somam ao lance atual.</li>
+</ul>
+
+<h3>Escalar fora de posição</h3>
+<p>Comprou um zagueiro mas sua vaga de zagueiro já está cheia? Dá para escalá-lo em outro lugar, com desconto no overall. Quanto mais distante a posição original, maior a perda. Um goleiro na linha, ou um atacante no gol, viram quase nada.</p>
+
+<h3>Se o time não fechar</h3>
+<p>Quem chegar ao fim do baralho com posições vazias perde por W.O. Economizar demais custa caro.</p>
+
+<h3>O estilo tático</h3>
+<p>Antes do apito, cada técnico escolhe em segredo como o time entra em campo.</p>
+<ul>
+<li><strong>Ofensivo</strong> — cria muito mais chances e deixa a defesa exposta. Contra outro ofensivo, vira festival de gols.</li>
+<li><strong>Equilibrado</strong> — sem bônus e sem risco.</li>
+<li><strong>Defensivo</strong> — cria menos, mas o goleiro rende mais. É o antídoto do ofensivo.</li>
+</ul>
+
+<h3>A partida</h3>
+<p>Cada time cria um número de chances que depende do seu ataque contra a defesa adversária. Cada chance vira gol, defesa do goleiro ou bola perdida. O goleiro conta de verdade: um grande goleiro segura o que um bagre não segura. Empatou em 90 minutos, vai para a prorrogação; empatou de novo, pênaltis.</p>
+
+<h3>As opções da sala</h3>
+<ul>
+<li><strong>Orçamento</strong> — apertado obriga a escolher; folgado vira disputa de quem quer mais.</li>
+<li><strong>Tamanho do time</strong> — 5, 7 ou 11 posições. Quanto maior, mais longo o leilão.</li>
+<li><strong>Formação</strong> — define quais posições você precisa comprar. Cada técnico escolhe a sua, e o baralho é montado somando as duas, com cartas de sobra em cada setor.</li>
+<li><strong>Formato</strong> — partida única ou série de 3, 5 ou 7. Na série, cada partida tem baralho novo e orçamento cheio.</li>
+<li><strong>Listas de jogadores</strong> — escolha de onde vêm as cartas. Cuidado ao misturar: a categoria é relativa à própria lista, então o craque de uma liga menor pode ter overall abaixo do mediano de uma liga grande.</li>
+</ul>
+
+<h3>Categorias e overall</h3>
+<p>Craque, mediano e bagre indicam o patamar do jogador dentro da lista de onde ele veio. O overall é a régua absoluta, e é ele que decide a partida. Um craque de 92 e um craque de 74 são os dois craques — de campeonatos muito diferentes.</p>`;
+}
 </script>
 </body>
 </html>
