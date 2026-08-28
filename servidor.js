@@ -77,10 +77,20 @@ const ORDEM_PEN = ["goleiro","zagueiro","lateral","volante","meia","ponta","cent
 const PESO_ATQ = {centroavante:1.00, ponta:0.85, meia:0.62, volante:0.30, lateral:0.25, zagueiro:0.15, goleiro:0};
 const PESO_DEF = {zagueiro:1.00, volante:0.70, lateral:0.65, meia:0.30, ponta:0.10, centroavante:0.05, goleiro:0};
 
+/* Três alavancas por estilo, para que nenhum domine os outros dois:
+   atq  — quanto o próprio time cria
+   conc — quanto o time deixa o adversário criar (espaço concedido)
+   def  — quanto o próprio goleiro rende
+   O desenho é pedra-papel-tesoura: o ofensivo atropela o equilibrado, o
+   equilibrado tem paciência contra o defensivo, e o defensivo pega o
+   ofensivo no contra-ataque. */
 const ESTILOS = {
-  ofensivo:    {rot:"Ofensivo",    desc:"Cria muito mais chances e deixa a defesa exposta.", chances:1.32, defesa:0.80},
-  equilibrado: {rot:"Equilibrado", desc:"Sem bônus e sem risco. O time rende o que o elenco vale.", chances:1.00, defesa:1.00},
-  defensivo:   {rot:"Defensivo",   desc:"Cria menos, mas o goleiro rende mais. Antídoto do ofensivo.", chances:0.74, defesa:1.22}
+  ofensivo:    {rot:"Ofensivo",    desc:"Cria muito mais chances e concede espaço atrás. Atropela quem joga equilibrado, mas se atira contra a retranca e leva contra-ataque.",
+                atq:1.46, conc:1.34, def:0.92, k:1.25},
+  equilibrado: {rot:"Equilibrado", desc:"Sem bônus e sem risco. Não se atira, então sofre menos contra quem se fecha atrás — a paciência fura o bloqueio.",
+                atq:1.06, conc:1.00, def:1.00, k:0.65},
+  defensivo:   {rot:"Defensivo",   desc:"Cria pouco e fecha os espaços. Antídoto do ofensivo, mas se desgasta contra quem tem paciência.",
+                atq:0.74, conc:0.78, def:1.16, k:1.00}
 };
 
 const P = {base:5.0, amp:1.20, k:14, convA:0.23, convB:0.22, convK:15, defA:0.22, defB:0.38, defK:14};
@@ -220,7 +230,10 @@ function contaLendas(tec){
 
 function qtdChances(a, d, meu, adv){
   const f = 0.58 + P.amp*lg(a-d, P.k);
-  const b = P.base * f * ESTILOS[meu].chances * (2 - ESTILOS[adv].defesa);
+  /* k mede a exposição ao estilo do adversário: quem se atira sofre mais com um
+     bloqueio fechado (k alto) e quem tem paciência sofre menos (k baixo).
+     É esse expoente que impede o defensivo de ser resposta para tudo. */
+  const b = P.base * f * ESTILOS[meu].atq * Math.pow(ESTILOS[adv].conc, ESTILOS[meu].k);
   return Math.max(1, Math.round(b + (Math.random()-0.5)*3));
 }
 function sorteiaAtacante(tec){
@@ -236,7 +249,7 @@ function sorteiaAtacante(tec){
 }
 const goleiroDe  = tec => (tec.time.goleiro || [])[0] || null;
 const conversao  = (ov, lenda) => P.convA + P.convB*lg(ov-76, P.convK) + (lenda ? LENDA_CONV : 0);
-const defender   = (gk, at, adv) => clamp((P.defA + P.defB*lg(gk-at, P.defK)) * ESTILOS[adv].defesa, 0.12, 0.70);
+const defender   = (gk, at, adv) => clamp((P.defA + P.defB*lg(gk-at, P.defK)) * ESTILOS[adv].def, 0.12, 0.70);
 
 const PERDIDAS = [
   a => `${a} chuta cruzado e a bola sai raspando a trave`,
@@ -334,10 +347,12 @@ function penaltis(sala){
     return resultado === "gol";
   };
 
-  let r = 0;
-  for(; r < 5; r++){
+  /* Encerra a série só quando a diferença é matematicamente irreversível.
+     Depois da cobrança de A na rodada r: A ainda tem (4-r) e B tem (5-r).
+     Depois da cobrança de B: os dois têm (4-r). */
+  for(let r = 0; r < 5; r++){
     bate(c1[r % c1.length], gk2, t1.nome, 1, r+1);
-    if(Math.abs(p1-p2) > 5-r-1 && (p1>p2)) break;
+    if(p1 - p2 > 5-r || p2 - p1 > 4-r) break;
     bate(c2[r % c2.length], gk1, t2.nome, 2, r+1);
     if(Math.abs(p1-p2) > 4-r) break;
   }
