@@ -175,6 +175,22 @@ h1 em{font-style:normal;color:var(--ouro)}
 .jogo.meu{outline:1px solid var(--ok)}
 .jogo .bot{font-size:.6rem;letter-spacing:.1em;padding:2px 6px;border-radius:99px;background:var(--linha);color:var(--fraco)}
 .qui{font-size:.62rem;letter-spacing:.1em;padding:3px 7px;border-radius:99px;background:rgba(0,212,255,.15);color:var(--ciano);font-weight:700}
+.construtor{margin-top:12px;background:var(--noite);border:1px solid var(--linha);border-radius:12px;padding:14px}
+.cst-linha{display:flex;align-items:center;gap:10px;padding:6px 0}
+.cst-linha .nm{flex:1;font-size:.86rem}
+.cst-linha .qt{font-family:var(--mono);font-size:1rem;width:26px;text-align:center;color:var(--ouro)}
+.cst-linha button{width:30px;height:30px;border-radius:8px;border:1px solid var(--linha);background:var(--painel);color:var(--texto);font-size:1.05rem;cursor:pointer;line-height:1}
+.cst-linha button:hover:not(:disabled){border-color:var(--ouro);color:var(--ouro)}
+.cst-linha button:disabled{opacity:.25;cursor:not-allowed}
+.cst-linha.fixa .nm{color:var(--fraco)}
+.cst-resumo{margin-top:10px;padding-top:10px;border-top:1px solid var(--linha);font-size:.82rem;line-height:1.5}
+.cst-resumo b{color:var(--ouro);font-family:var(--mono)}
+.cst-alerta{color:var(--bagre)}
+.cst-barra{display:flex;gap:8px;margin-top:8px}
+.cst-barra div{flex:1;font-size:.72rem;color:var(--fraco);text-transform:uppercase;letter-spacing:.1em}
+.cst-barra b{display:block;font-family:var(--mono);font-size:1rem;margin-top:2px}
+.cst-barra .bom{color:var(--ok)}.cst-barra .ruim{color:var(--bagre)}.cst-barra .ok{color:var(--texto)}
+.aguardando-host{text-align:center;color:var(--fraco);font-size:.85rem;padding:10px}
 .guia{text-align:left;line-height:1.65;font-size:.9rem}
 .guia h3{font-family:var(--display);text-transform:uppercase;font-size:1.1rem;color:var(--ouro);margin:22px 0 8px}
 .guia h3:first-child{margin-top:0}
@@ -218,8 +234,9 @@ h1 em{font-style:normal;color:var(--ouro)}
   </div></div>
 
  <div class="campo"><label>Sua formação</label>
-  <p class="exp">Define quais posições você precisa comprar. Cada técnico escolhe a sua, e o baralho é montado somando as duas.</p>
-  <div class="opts" id="optFormacao"></div></div>
+  <p class="exp">Define quais posições você precisa comprar. Cada técnico escolhe a sua, e o baralho soma todas.</p>
+  <div class="opts" id="optFormacao"></div>
+  <div class="construtor" id="construtor" style="display:none"></div></div>
 
  <div class="campo"><label>Quantos técnicos</label>
   <p class="exp">Com 4 ou 8, o leilão é único e no fim sai um torneio eliminatório: semifinal com quatro, quartas de final com oito. As vagas que ninguém ocupar viram bots.</p>
@@ -237,6 +254,13 @@ h1 em{font-style:normal;color:var(--ouro)}
   <div class="opts" id="optModo">
    <button type="button" class="opt sel" data-v="ingles"><b>Lance crescente</b><span>O clássico: quem oferece mais leva. Passar é definitivo.</span></button>
    <button type="button" class="opt" data-v="holandes"><b>Holandês</b><span>O preço começa alto e cai sozinho. O primeiro que apertar Comprar leva — mas quem espera demais perde a carta.</span></button>
+  </div></div>
+
+ <div class="campo"><label>Ritmo do leilão</label>
+  <p class="exp">No modo enxuto, assim que todos preenchem uma posição as cartas restantes dela saem do baralho. Encurta bastante o leilão, mas tira a possibilidade de comprar aquele craque para escalar fora de posição.</p>
+  <div class="opts" id="optRapido">
+   <button type="button" class="opt sel" data-v="0"><b>Completo</b><span>O baralho inteiro passa. Sobra espaço para jogada de esperto.</span></button>
+   <button type="button" class="opt" data-v="1"><b>Enxuto</b><span>Posição preenchida por todos some do baralho.</span></button>
   </div></div>
 
  <div class="campo"><label>Química de elenco</label>
@@ -286,7 +310,8 @@ h1 em{font-style:normal;color:var(--ouro)}
  <div class="campo"><label for="nomeG">Seu nome</label><input type="text" id="nomeG" maxlength="24" placeholder="Técnico 2"></div>
  <div class="campo" id="campoFormG" style="display:none"><label>Sua formação</label>
   <p class="exp" id="expFormG"></p>
-  <div class="opts" id="optFormacaoG"></div></div>
+  <div class="opts" id="optFormacaoG"></div>
+  <div class="construtor" id="campoFormG_cst" style="display:none"></div></div>
  <button class="btn btn-ciano" id="btnEntrar" onclick="entrar()">Entrar</button>
  <p class="aviso" id="avEntrar"></p>
  <button class="btn btn-fant" onclick="ir('tModo')">Voltar</button>
@@ -361,6 +386,26 @@ h1 em{font-style:normal;color:var(--ouro)}
  <button class="btn btn-fant" style="margin-top:12px" id="btnPular">Pular para o resultado</button>
 </div></div>
 
+<div class="tela" id="tPreparo"><div class="caixa larga">
+ <h2>Antes do próximo torneio</h2>
+ <p class="sub" id="subPreparo">Ajuste a formação. Quando o anfitrião der a largada, um baralho novo é sorteado e o orçamento volta cheio.</p>
+ <div class="campo"><label>Sua formação</label>
+  <div class="opts" id="optFormacaoP"></div>
+  <div class="construtor" id="construtorP" style="display:none"></div></div>
+ <div id="soHost">
+  <div class="campo"><label>Ligas no baralho</label>
+   <p class="exp">Só o anfitrião muda isto. Vale para todos.</p>
+   <div class="ligas" id="ligasP"></div></div>
+  <div class="campo"><label>Ritmo do leilão</label>
+   <div class="opts" id="rapidoP">
+    <button type="button" class="opt" data-v="0"><b>Completo</b><span>O baralho inteiro passa.</span></button>
+    <button type="button" class="opt" data-v="1"><b>Enxuto</b><span>Posição preenchida por todos some do baralho.</span></button>
+   </div></div>
+  <button class="btn btn-ouro" onclick="largar()">Começar o torneio</button>
+ </div>
+ <p class="esp" id="espPreparo"></p>
+</div></div>
+
 <div class="tela" id="tChave"><div class="caixa larga">
  <h2 id="tituloChave">Chaveamento</h2>
  <p class="sub" id="subChave"></p>
@@ -399,7 +444,8 @@ const VEL_ROT={lento:"Lento", normal:"Normal", rapido:"Rápido"};
 let socket=null,CFG=null,meuSlot=null,E=null,reconectando=false;
 let animou=false,ultimoStatus=null,telaFim=false,velocidade="normal";
 let sel={tamanho:5,formacao:null,serie:1,ligas:[],formacaoG:null,estilo:"equilibrado",velocidade:"normal",
-         nT:2,bot:"equilibrado",modoLeilao:"ingles",quimica:0};
+         nT:2,bot:"equilibrado",modoLeilao:"ingles",quimica:0,modoRapido:0,
+         livre:null,livreG:null,livreP:null,formacaoP:null};
 let rodadaVista=0, chaveEmCurso=false;
 
 function ir(id){document.querySelectorAll(".tela").forEach(t=>t.classList.remove("on"));$(id).classList.add("on");
@@ -428,8 +474,63 @@ socket.on("estado",e=>{
  E=e;ultimoStatus=e.status;
  if(e.status==="partida"&&antes!=="partida"){animou=false;telaFim=false;}
  if(e.status==="leilao"&&antes!=="leilao"){animou=false;telaFim=false;rodadaVista=0;chaveEmCurso=false;pararCampo();}
+ if(e.status==="preparo"&&antes!=="preparo"){preparoMontado=false;animou=false;telaFim=false;pararCampo();}
+ if(e.velocidade&&VEL[e.velocidade]&&e.velocidade!==velocidade)pintarVel(e.velocidade);
  desenhar();
 });
+
+/* ---------- CONSTRUTOR DE FORMAÇÃO ----------
+   O goleiro é fixo em 1. O resto o jogador distribui como quiser, vendo ao
+   vivo o efeito na cobertura de defesa e de ataque. */
+const PESO_ATQ_C={centroavante:1.00,ponta:0.85,meia:0.62,volante:0.30,lateral:0.25,zagueiro:0.15,goleiro:0};
+const PESO_DEF_C={zagueiro:1.00,volante:0.70,lateral:0.65,meia:0.30,ponta:0.10,centroavante:0.05,goleiro:0};
+function refDoTamanho(tam){
+ const fs=Object.values(CFG.formacoes[tam]); let d=0,a=0;
+ for(const f of fs) for(const [p,n] of Object.entries(f.slots)){d+=n*PESO_DEF_C[p];a+=n*PESO_ATQ_C[p];}
+ return {def:d/fs.length, atq:a/fs.length};
+}
+function coberturaDe(tam,slots){
+ const r=refDoTamanho(tam);
+ const soma=w=>CFG.posicoes.reduce((a,p)=>a+(slots[p]||0)*w[p],0);
+ const cl=(v)=>Math.min(1.15,Math.max(0.55,Math.pow(v,0.6)));
+ return {def:cl(soma(PESO_DEF_C)/Math.max(.01,r.def)), atq:cl(soma(PESO_ATQ_C)/Math.max(.01,r.atq))};
+}
+function abrirConstrutor(alvo, tam, slotsIniciais, onChange){
+ const el=$(alvo);
+ const st={...slotsIniciais}; st.goleiro=1;
+ function total(){return CFG.posicoes.reduce((a,p)=>a+(st[p]||0),0);}
+ function pinta(){
+  const t=total(), c=coberturaDe(tam,st);
+  const rot=v=>v>=1.05?"bom":v<=0.80?"ruim":"ok";
+  const pct=v=>((v-1)*100).toFixed(0);
+  el.innerHTML=CFG.posicoes.map(p=>{
+   const fixo=p==="goleiro";
+   return `<div class="cst-linha ${fixo?"fixa":""}">
+    <span class="nm">${CFG.rotulos[p]}${fixo?" (obrigatório)":""}</span>
+    <button data-p="${p}" data-d="-1" ${fixo||!(st[p]>0)?"disabled":""}>−</button>
+    <span class="qt">${st[p]||0}</span>
+    <button data-p="${p}" data-d="1" ${fixo||t>=tam?"disabled":""}>+</button></div>`;
+  }).join("")+
+  `<div class="cst-resumo">
+    <span class="${t===tam?"":"cst-alerta"}">Escalados: <b>${t}</b> de <b>${tam}</b>${t===tam?"":" — complete para poder jogar"}</span>
+    <div class="cst-barra">
+     <div>Cobertura de defesa<b class="${rot(c.def)}">${pct(c.def)>0?"+":""}${pct(c.def)}%</b></div>
+     <div>Cobertura de ataque<b class="${rot(c.atq)}">${pct(c.atq)>0?"+":""}${pct(c.atq)}%</b></div>
+    </div>
+    <p style="margin-top:8px;color:var(--fraco);font-size:.78rem">Deixar um setor vazio derruba a força dele em até 45%. Empilhar gente no mesmo setor rende cada vez menos, com teto de +15%.</p>
+   </div>`;
+  el.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{
+   const p=b.dataset.p, d=Number(b.dataset.d);
+   const novo=(st[p]||0)+d;
+   if(novo<0) return;
+   if(d>0 && total()>=tam) return;
+   st[p]=novo; if(!st[p]) delete st[p];
+   pinta(); onChange(total()===tam?{...st}:null);
+  }));
+ }
+ pinta(); onChange(total()===tam?{...st}:null);
+ return st;
+}
 
 /* ---------- MENU ---------- */
 function grupo(id,cb){
@@ -438,17 +539,18 @@ function grupo(id,cb){
   b.classList.add("sel");cb(b.dataset.v);}));
 }
 function montarOpcoes(){
- grupo("optTamanho",v=>{sel.tamanho=Number(v);montarFormacoes("optFormacao",sel.tamanho,f=>sel.formacao=f);});
+ grupo("optTamanho",v=>{sel.tamanho=Number(v);montarFormacoes("optFormacao",sel.tamanho,(f,sl)=>{sel.formacao=f;sel.livre=sl;},"construtor");});
  grupo("optSerie",v=>sel.serie=Number(v));
  grupo("optNT",v=>{sel.nT=Number(v);
   $("campoSerie").style.display = sel.nT===2 ? "block" : "none";});
  grupo("optModo",v=>sel.modoLeilao=v);
  grupo("optQuimica",v=>sel.quimica=Number(v));
+ grupo("optRapido",v=>sel.modoRapido=Number(v));
  $("optBot").innerHTML=Object.entries(CFG.niveis).map(([k,v],i)=>
   `<button type="button" class="opt${k==="equilibrado"?" sel":""}" data-v="${k}"><b>${esc(v.rot)}</b><span>${esc(v.desc)}</span></button>`).join("");
  grupo("optBot",v=>sel.bot=v);
  grupo("optVel",v=>{sel.velocidade=v;velocidade=v;});
- montarFormacoes("optFormacao",5,f=>sel.formacao=f);
+ montarFormacoes("optFormacao",5,(f,sl)=>{sel.formacao=f;sel.livre=sl;},"construtor");
  $("optLigas").innerHTML=CFG.ligas.map(l=>
   `<label class="liga sel"><input type="checkbox" value="${l.chave}" checked><span>${esc(l.rot)}</span></label>`).join("");
  document.querySelectorAll("#optLigas input").forEach(i=>i.addEventListener("change",()=>{
@@ -457,20 +559,29 @@ function montarOpcoes(){
   `<button type="button" class="opt${i===1?" sel":""}" data-v="${k}"><b>${esc(v.rot)}</b><span>${esc(v.desc)}</span></button>`).join("");
  grupo("optEstilo",v=>sel.estilo=v);
 }
-function montarFormacoes(alvo,tam,cb){
+function montarFormacoes(alvo,tam,cb,alvoConstrutor){
  const fs=CFG.formacoes[tam],primeira=Object.keys(fs)[0];
  $(alvo).innerHTML=Object.entries(fs).map(([k,v],i)=>{
   const det=Object.entries(v.slots).map(([p,n])=>n+" "+CFG.rotulos[p].toLowerCase()+(n>1?"s":"")).join(", ");
   return `<button type="button" class="opt${i===0?" sel":""}" data-v="${k}"><b>${esc(v.rot)}</b><span>${esc(v.desc)}<br>${esc(det)}</span></button>`;
- }).join("");
- grupo(alvo,cb);cb(primeira);
+ }).join("")+(alvoConstrutor?`<button type="button" class="opt" data-v="livre"><b>Montar a minha</b><span>Distribua as ${tam} vagas como quiser. Setor vazio custa caro.</span></button>`:"");
+ grupo(alvo,v=>{
+  if(alvoConstrutor){
+   const mostrar = v==="livre";
+   $(alvoConstrutor).style.display = mostrar?"block":"none";
+   if(mostrar) abrirConstrutor(alvoConstrutor, tam, CFG.formacoes[tam][primeira].slots, sl=>cb("livre",sl));
+   else cb(v,null);
+  } else cb(v,null);
+ });
+ cb(primeira,null);
 }
 function criar(){
  const ligas=[...document.querySelectorAll("#optLigas input:checked")].map(i=>i.value);
  if(!ligas.length){alert("Marque pelo menos uma lista de jogadores.");return;}
+ if(sel.formacao==="livre"&&!sel.livre){alert("Sua formação ainda não tem "+sel.tamanho+" jogadores.");return;}
  socket.emit("criarSala",{nome:$("nomeH").value,orc:$("orc").value,tamanho:sel.tamanho,
-  formacao:sel.formacao,serie:sel.serie,velocidade:sel.velocidade,ligas,
-  nT:sel.nT,bot:sel.bot,modoLeilao:sel.modoLeilao,quimica:!!sel.quimica},r=>{
+  formacao:sel.formacao,livre:sel.livre,serie:sel.serie,velocidade:sel.velocidade,ligas,
+  nT:sel.nT,bot:sel.bot,modoLeilao:sel.modoLeilao,quimica:!!sel.quimica,modoRapido:!!sel.modoRapido},r=>{
   if(!r||!r.ok)return alert((r&&r.erro)||"Não consegui abrir a sala.");
   meuSlot=r.slot;CRACHA.guardar(r.codigo,r.slot,r.token);
   $("codTela").textContent=r.codigo;ir("tEspera");});
@@ -499,14 +610,14 @@ function buscarSala(){
   const modoTxt=r.modoLeilao==="holandes"?"leilão holandês":"lance crescente";
   $("expFormG").textContent=`Sala de ${esc(r.anfitriao)}: ${r.nT} técnicos (${r.ocupadas} já dentro), times de ${r.tamanho} posições, ${r.orc} mi, ${modoTxt}${r.quimica?", química ligada":""}, ${serieTxt}. Escolha como o seu time entra em campo.`;
   $("campoFormG").style.display="block";
-  montarFormacoes("optFormacaoG",r.tamanho,f=>sel.formacaoG=f);
+  montarFormacoes("optFormacaoG",r.tamanho,(f,sl)=>{sel.formacaoG=f;sel.livreG=sl;},"campoFormG_cst");
  });
 }
 function entrar(){
  const cod=($("codIn").value||"").trim().toUpperCase(),av=$("avEntrar");
  if(cod.length!==6){av.textContent="O código tem 6 caracteres.";return;}
  av.textContent="Procurando a sala…";$("btnEntrar").disabled=true;
- socket.emit("entrarSala",{codigo:cod,nome:$("nomeG").value,formacao:sel.formacaoG},r=>{
+ socket.emit("entrarSala",{codigo:cod,nome:$("nomeG").value,formacao:sel.formacaoG,livre:sel.livreG},r=>{
   $("btnEntrar").disabled=false;
   if(!r||!r.ok){av.textContent=(r&&r.erro)||"Não consegui entrar.";return;}
   av.textContent="";meuSlot=r.slot;CRACHA.guardar(r.codigo,r.slot,r.token);ir("tJogo");});
@@ -543,11 +654,12 @@ document.addEventListener("keydown",e=>{if(e.key!=="Enter")return;
 function desenhar(){
  if(!E||!meuSlot||!CFG)return;
  if(E.status==="esperando")return telaEspera();
+ if(E.status==="preparo")return telaPreparo();
  if(E.status==="fim")return fimDeJogo();
  if(E.status==="partida"){
-  if(telaFim) return fimDeJogo(true);
-  if(E.res && E.res.torneio) return torneio();
-  return partida();
+  if(!E.res) return;
+  if((E.vistaTorneio||"partida")==="fim") return fimDeJogo(true);
+  return E.res.torneio ? torneio() : partida();
  }
  if(E.status==="tatica"){
   if(!$("tTatica").classList.contains("on")){ir("tTatica");$("btnEstilo").disabled=false;$("espTatica").style.display="none";}
@@ -628,6 +740,42 @@ function desenhar(){
  $("log").innerHTML=E.log.length?E.log.map(i=>`<div class="li ${i.tier}">${esc(i.txt)}</div>`).join("")
                                :`<p class="vazio">O leilão ainda não teve movimento.</p>`;
 }
+
+let preparoMontado=false;
+function telaPreparo(){
+ if(!$("tPreparo").classList.contains("on")){ir("tPreparo");preparoMontado=false;}
+ const host=meuSlot===1;
+ $("soHost").style.display=host?"block":"none";
+ if(!preparoMontado){
+  preparoMontado=true;
+  const meu=E.t[meuSlot];
+  montarFormacoes("optFormacaoP",E.tamanho,(f,sl)=>{
+   sel.formacaoP=f;sel.livreP=sl;
+   if(f!=="livre"||sl)socket.emit("formacao",{formacao:f,livre:sl});
+  },"construtorP");
+  $("ligasP").innerHTML=CFG.ligas.map(l=>
+   `<label class="liga ${E.ligas.includes(l.chave)?"sel":""}"><input type="checkbox" value="${l.chave}" ${E.ligas.includes(l.chave)?"checked":""}><span>${esc(l.rot)}</span></label>`).join("");
+  $("ligasP").querySelectorAll("input").forEach(i=>i.addEventListener("change",()=>{
+   i.closest(".liga").classList.toggle("sel",i.checked);
+   const ls=[...$("ligasP").querySelectorAll("input:checked")].map(x=>x.value);
+   if(ls.length)socket.emit("ajustarSala",{ligas:ls});
+  }));
+  $("rapidoP").querySelectorAll(".opt").forEach(b=>{
+   b.classList.toggle("sel", Number(b.dataset.v)===(E.modoRapido?1:0));
+   b.addEventListener("click",()=>{
+    $("rapidoP").querySelectorAll(".opt").forEach(x=>x.classList.remove("sel"));
+    b.classList.add("sel");
+    socket.emit("ajustarSala",{modoRapido:b.dataset.v==="1"});});
+  });
+ }
+ const nomes=Object.keys(E.t).map(k=>{
+  const t=E.t[k];
+  return esc(t.nome)+" — "+(t.formacao==="livre"?"formação própria":esc((CFG.formacoes[t.tamanho][t.formacao]||{}).rot||t.formacao));
+ }).join(" · ");
+ $("subPreparo").textContent=`Ajuste a formação antes do próximo torneio. Agora: ${nomes}.`;
+ $("espPreparo").innerHTML=host?"":'<span class="pulso"></span>Aguardando o anfitrião dar a largada…';
+}
+function largar(){socket.emit("largar");}
 
 function telaEspera(){
  if(!$("tEspera").classList.contains("on")&&!$("tEntrar").classList.contains("on"))ir("tEspera");
@@ -834,16 +982,25 @@ function flash(t){
 let animTimer=null,penTimer=null,jogoAtual=null;
 
 function trocarVel(v){
+ if(meuSlot!==1){ return; }              // só o anfitrião comanda o ritmo
+ socket.emit("velocidade",{velocidade:v});
+}
+function pintarVel(v){
  velocidade=v;
- document.querySelectorAll("#velJogo button").forEach(b=>b.classList.toggle("sel",b.dataset.v===v));
+ const host=meuSlot===1;
+ const bar=$("velJogo");
+ if(bar){ bar.style.opacity=host?"1":"0.55"; bar.title=host?"":"Só o anfitrião muda a velocidade"; }
+ document.querySelectorAll("#velJogo button").forEach(b=>{
+  b.classList.toggle("sel",b.dataset.v===v); b.disabled=!host;});
 }
 
 /* Entrada única: com 2 técnicos existe uma partida só; com 4 ou 8, a minha
    partida de cada rodada. Os dois casos usam a mesma estrutura. */
 function partida(){
+ if((E.vistaTorneio||"partida")==="fim") return fimDeJogo(true);
  const jogo = (E.res.rodadas[0]||{}).jogos[0];
  if(!jogo) return fimDeJogo(true);
- if(animou) return;
+ if(animou && jogoAtual===jogo) return;
  animarJogo(jogo, 0);
 }
 
@@ -851,7 +1008,7 @@ function animarJogo(jogo, rodada){
  animou=true; chaveEmCurso=false; jogoAtual=jogo;
  if(!$("tPartida").classList.contains("on"))ir("tPartida");
  const p=jogo.partida, A=E.t[jogo.a], B=E.t[jogo.b];
- if(E.velocidade&&VEL[E.velocidade])trocarVel(E.velocidade);else trocarVel(velocidade);
+ pintarVel((E.velocidade&&VEL[E.velocidade])?E.velocidade:velocidade);
  $("pn1").textContent=A.nome+(A.bot?" (bot)":"");
  $("pn2").textContent=B.nome+(B.bot?" (bot)":"");
  $("pe1").textContent=p.estilos&&p.estilos[1]?CFG.estilos[p.estilos[1]].rot:"—";
@@ -865,8 +1022,7 @@ function animarJogo(jogo, rodada){
   $("relogio").textContent="W.O.";
   const d=document.createElement("div");d.className="ev marco";d.textContent=p.motivo;
   narr.appendChild(d);
-  $("btnPular").textContent=proximoRotulo(rodada);
-  $("btnPular").onclick=()=>{rodadaVista=rodada;desenharChave();};
+  ajustarBotaoPartida();
   return;
  }
 
@@ -919,8 +1075,7 @@ function animarJogo(jogo, rodada){
   }
   $("pg1").textContent=p.g1;$("pg2").textContent=p.g2;
   $("relogio").textContent="Fim";
-  $("btnPular").textContent=proximoRotulo(rodada);
-  $("btnPular").onclick=()=>{rodadaVista=rodada;desenharChave();};
+  ajustarBotaoPartida();
  }
  animTimer=setInterval(()=>{
   rel+=0.06/VEL[velocidade];
@@ -929,11 +1084,20 @@ function animarJogo(jogo, rodada){
   $("relogio").textContent=Math.floor(rel)+"'";
   mostrar(rel);
  },60);
- $("btnPular").textContent="Pular para o resultado";
- $("btnPular").onclick=encerrar;
+ if(meuSlot===1){ $("btnPular").style.display="block"; $("btnPular").textContent="Pular para o resultado"; $("btnPular").onclick=encerrar; }
+ else { $("btnPular").style.display="none"; }
 }
-function proximoRotulo(rodada){
- return (E.res.rodadas.length>1) ? "Ver o chaveamento" : "Ver o resultado";
+/* Terminada a animação, quem avança é o anfitrião. */
+function ajustarBotaoPartida(){
+ const host=meuSlot===1;
+ $("btnPular").style.display=host?"block":"none";
+ if(host){
+  $("btnPular").textContent=(E.res.rodadas.length>1)?"Ver o chaveamento":"Ver o resultado";
+  $("btnPular").onclick=()=>socket.emit("torneioProximo");
+ }
+ let av=document.getElementById("avisoPartida");
+ if(!av){ av=document.createElement("p"); av.id="avisoPartida"; av.className="aguardando-host"; $("btnPular").parentNode.appendChild(av); }
+ av.innerHTML=host?"":'<span class="pulso"></span>Aguardando o anfitrião continuar…';
 }
 
 function fimDeJogo(forcado){
@@ -1009,54 +1173,52 @@ function fimDeJogo(forcado){
   return `<div class="tec ${meuSlot===k?"eu":""}">${cartao(t,meuSlot===k)}</div>`;}).join("");
 }
 
-/* ---------- TORNEIO (4 ou 8 técnicos) ---------- */
+/* ---------- TORNEIO ----------
+   Quem conduz é o anfitrião: a rodada exibida e o momento de avançar vêm do
+   servidor, para que ninguém acelere e veja o chaveamento antes dos outros. */
 function meuJogoNa(rodada){
  return (E.res.rodadas[rodada]?.jogos || []).find(j => j.a === meuSlot || j.b === meuSlot);
 }
 function torneio(){
- if(chaveEmCurso) return;
- const r=E.res;
- const jogo=meuJogoNa(rodadaVista);
- if(jogo && !jogo._visto){
-  jogo._visto=true;
-  return animarJogo(jogo, rodadaVista);
- }
- desenharChave();
+ const r=E.res, rd=E.rodadaVista||0, vista=E.vistaTorneio||"partida";
+ if(vista==="fim") return fimDeJogo(true);
+ if(vista==="chave") return desenharChave(rd);
+ const jogo=meuJogoNa(rd);
+ if(!jogo) return desenharChave(rd);
+ if(animou && jogoAtual===jogo) return;
+ animarJogo(jogo, rd);
 }
-function desenharChave(){
- chaveEmCurso=true;
+function desenharChave(rd){
  ir("tChave");
- const r=E.res;
- const eliminado=!meuJogoNa(rodadaVista);
- $("tituloChave").textContent = rodadaVista>=r.rodadas.length ? "Fim do torneio" : r.rodadas[rodadaVista].nome;
- $("subChave").textContent = rodadaVista>=r.rodadas.length
-  ? `${esc(E.t[r.campeao].nome)} levantou a taça.`
-  : eliminado ? "Você está fora. Acompanhe o resto do chaveamento."
-              : "Sua partida terminou. Veja como ficou o restante.";
- const ate = Math.min(rodadaVista+1, r.rodadas.length);
- $("chaveBox").innerHTML=r.rodadas.slice(0,ate).map(rod=>
+ const r=E.res, host=meuSlot===1;
+ const eliminado=!meuJogoNa(rd);
+ $("tituloChave").textContent = r.rodadas[rd] ? r.rodadas[rd].nome : "Fim do torneio";
+ $("subChave").textContent = eliminado
+  ? "Você está fora. Acompanhe o resto do chaveamento."
+  : "Sua partida terminou. Veja como ficou o restante.";
+ $("chaveBox").innerHTML=r.rodadas.slice(0,rd+1).map(rod=>
   `<div class="rod"><h4>${esc(rod.nome)}</h4>`+rod.jogos.map(j=>{
    const p=j.partida, meu=(j.a===meuSlot||j.b===meuSlot);
-   const ga=p.wo?"W":p.g1, gb=p.wo?"O":p.g2;
-   const na=E.t[j.a].nome, nb=E.t[j.b].nome;
    const pen=p.pen?` <span style="color:var(--fraco);font-size:.72rem">(pên ${p.pen.p1}-${p.pen.p2})</span>`:"";
    return `<div class="jogo ${meu?"meu":""}">
-    <span class="lado ${j.venc===j.a?"venceu":"perdeu"}">${esc(na)}${E.t[j.a].bot?' <span class="bot">bot</span>':""}</span>
-    <span class="pl">${ga} — ${gb}${pen}</span>
-    <span class="lado dir ${j.venc===j.b?"venceu":"perdeu"}">${E.t[j.b].bot?'<span class="bot">bot</span> ':""}${esc(nb)}</span></div>`;
+    <span class="lado ${j.venc===j.a?"venceu":"perdeu"}">${esc(E.t[j.a].nome)}${E.t[j.a].bot?' <span class="bot">bot</span>':""}</span>
+    <span class="pl">${p.wo?"W — O":p.g1+" — "+p.g2}${pen}</span>
+    <span class="lado dir ${j.venc===j.b?"venceu":"perdeu"}">${E.t[j.b].bot?'<span class="bot">bot</span> ':""}${esc(E.t[j.b].nome)}</span></div>`;
   }).join("")+`</div>`).join("");
- const acabou = rodadaVista >= r.rodadas.length-1;
- $("btnChave").textContent = acabou ? "Ver o resultado final"
-   : (meuJogoNa(rodadaVista+1) ? `Jogar a ${r.rodadas[rodadaVista+1].nome.toLowerCase()}` : "Ver a próxima rodada");
+ const ultima = rd >= r.rodadas.length-1;
+ if(host){
+  $("btnChave").style.display="block";
+  $("btnChave").disabled=false;
+  $("btnChave").textContent = ultima ? "Ver o resultado final"
+    : (meuJogoNa(rd+1) ? `Jogar a ${r.rodadas[rd+1].nome.toLowerCase()}` : "Ver a próxima rodada");
+ } else {
+  $("btnChave").style.display="none";
+ }
+ let av=document.getElementById("avisoChave");
+ if(!av){ av=document.createElement("p"); av.id="avisoChave"; av.className="aguardando-host"; $("btnChave").parentNode.appendChild(av); }
+ av.innerHTML = host ? "" : '<span class="pulso"></span>Aguardando o anfitrião continuar…';
 }
-function seguirChave(){
- const r=E.res;
- if(rodadaVista >= r.rodadas.length-1){ chaveEmCurso=false; return fimDeJogo(true); }
- rodadaVista++;
- chaveEmCurso=false;
- animou=false;
- torneio();
-}
+function seguirChave(){ socket.emit("torneioProximo"); }
 
 /* ---------- CARTÃO COMPARTILHÁVEL ---------- */
 function compartilhar(){
