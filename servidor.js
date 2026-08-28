@@ -257,29 +257,76 @@ function periodo(sala, de, ate, fator){
 function cobradores(tec){
   return POS.filter(p => p !== "goleiro").flatMap(p => tec.time[p] || []).sort((a,b)=>b.overall-a.overall);
 }
+
+/* Cobranças narradas: cada penalidade vira um evento com desfecho e descrição. */
+const GOL_PEN = [
+  b => `${b} pega de bico no canto e mata o goleiro`,
+  b => `${b} bate no ângulo. Golaço, não tinha defesa`,
+  b => `${b} escolhe a cavadinha no meio do gol. Coragem`,
+  b => `${b} manda rasteiro no canto direito, sem chance`,
+  b => `${b} bate forte, a bola bate na trave e entra`,
+  b => `${b} espera o goleiro cair e toca no outro canto`,
+  b => `${b} bate meia altura, o goleiro encosta a ponta dos dedos e não segura`,
+  b => `${b} bate com categoria no canto esquerdo`
+];
+const DEF_PEN = [
+  (b,g) => `${b} bate no canto e ${g} voa para espalmar`,
+  (b,g) => `${g} adivinha o lado e defende a cobrança de ${b}`,
+  (b,g) => `${b} bate mal e ${g} pega com o pé`,
+  (b,g) => `${g} fica firme no meio e ${b} bate em cima dele`,
+  (b,g) => `${b} tenta o canto alto e ${g} defende com a ponta dos dedos`,
+  (b,g) => `${g} defende, no rebote a bola sai. ${b} leva as mãos à cabeça`
+];
+const TRAVE_PEN = [
+  b => `${b} bate na trave. A bola volta para o campo`,
+  b => `${b} manda no travessão. O estádio inteiro suspira`,
+  b => `${b} bate no pé da trave e a bola sai`
+];
+const FORA_PEN = [
+  b => `${b} manda por cima do travessão`,
+  b => `${b} pega mal na bola e joga longe do gol`,
+  b => `${b} escorrega na hora da batida e manda para fora`
+];
+const um = a => a[Math.floor(Math.random()*a.length)];
+
 function penaltis(sala){
   const t1 = sala.t[1], t2 = sala.t[2];
   const c1 = cobradores(t1), c2 = cobradores(t2);
   const gk1 = goleiroDe(t1), gk2 = goleiroDe(t2), ev = [];
   let p1 = 0, p2 = 0;
-  const bate = (b, gk, nome, time) => {
-    const gkOv = gk ? gk.overall : 45;
-    const fez = Math.random() < clamp(0.60 + 0.26*lg(b.overall-gkOv, 14), 0.48, 0.92);
-    ev.push({tipo:"pen", time, txt: fez ? `${b.nome} (${nome}) bate firme e converte`
-                                        : `${b.nome} (${nome}) para em ${gk ? gk.nome : "o goleiro"}`});
-    return fez;
-  };
   if(!c1.length || !c2.length) return {ev, p1: c1.length?1:0, p2: c2.length?1:0};
-  for(let r=0;r<5;r++){
-    if(bate(c1[r % c1.length], gk2, t1.nome, 1)) p1++;
-    if(bate(c2[r % c2.length], gk1, t2.nome, 2)) p2++;
+
+  const bate = (b, gk, nome, time, rodada) => {
+    const gkOv = gk ? gk.overall : 45;
+    const gkNome = gk ? gk.nome : "o goleiro";
+    const p = clamp(0.60 + 0.26*lg(b.overall-gkOv, 14), 0.48, 0.92);
+    let resultado, txt;
+    if(Math.random() < p){
+      resultado = "gol"; txt = um(GOL_PEN)(b.nome);
+      if(time === 1) p1++; else p2++;
+    } else {
+      const r = Math.random();
+      if(r < 0.60){ resultado = "defesa"; txt = um(DEF_PEN)(b.nome, gkNome); }
+      else if(r < 0.75){ resultado = "trave"; txt = um(TRAVE_PEN)(b.nome); }
+      else { resultado = "fora"; txt = um(FORA_PEN)(b.nome); }
+    }
+    ev.push({tipo:"pen", time, rodada, cobrador:b.nome, resultado, txt,
+             p1, p2, nomeTime: nome});
+    return resultado === "gol";
+  };
+
+  let r = 0;
+  for(; r < 5; r++){
+    bate(c1[r % c1.length], gk2, t1.nome, 1, r+1);
+    if(Math.abs(p1-p2) > 5-r-1 && (p1>p2)) break;
+    bate(c2[r % c2.length], gk1, t2.nome, 2, r+1);
     if(Math.abs(p1-p2) > 4-r) break;
   }
   let i = 0;
   while(p1 === p2 && i < 40){
-    const a = bate(c1[(5+i) % c1.length], gk2, t1.nome, 1);
-    const b = bate(c2[(5+i) % c2.length], gk1, t2.nome, 2);
-    if(a) p1++; if(b) p2++; i++;
+    bate(c1[(5+i) % c1.length], gk2, t1.nome, 1, 6+i);
+    bate(c2[(5+i) % c2.length], gk1, t2.nome, 2, 6+i);
+    i++;
   }
   if(p1 === p2){ if(Math.random() < 0.5) p1++; else p2++; }
   return {ev, p1, p2};
@@ -293,26 +340,21 @@ function jogarPartida(sala){
     {min:45, tipo:"marco", txt:`Intervalo — ${sala.t[1].nome} ${pt.g1} x ${pt.g2} ${sala.t[2].nome}`}, ...st.ev,
     {min:90, tipo:"marco", txt:`Fim do tempo normal — ${g1} x ${g2}`}
   ];
-  let decidido = "tempo normal", pen = null;
+  let decidido = "tempo normal", pen = null, ate = 90;
   if(g1 === g2){
     const pr = periodo(sala, 90, 120, 0.34);
-    g1 += pr.g1; g2 += pr.g2;
+    g1 += pr.g1; g2 += pr.g2; ate = 120;
     linha.push({min:90, tipo:"marco", txt:"Empate. Vamos à prorrogação"}, ...pr.ev,
                {min:120, tipo:"marco", txt:`Fim da prorrogação — ${g1} x ${g2}`});
     decidido = "prorrogação";
-    if(g1 === g2){
-      pen = penaltis(sala);
-      linha.push({min:120, tipo:"marco", txt:"Decisão por pênaltis"});
-      pen.ev.forEach(e => linha.push({min:120, tipo:"pen", time:e.time, txt:e.txt}));
-      linha.push({min:120, tipo:"marco", txt:`Pênaltis: ${pen.p1} x ${pen.p2}`});
-      decidido = "pênaltis";
-    }
+    if(g1 === g2){ pen = penaltis(sala); decidido = "pênaltis"; }
   }
   const venc = pen ? (pen.p1 > pen.p2 ? 1 : 2) : (g1 > g2 ? 1 : 2);
   sala.vitorias[venc]++;
-  const precisa = Math.ceil(sala.serie/2);
-  const campeao = sala.vitorias[venc] >= precisa ? venc : null;
-  sala.res = {wo:false, venc, g1, g2, linha, decidido,
+  const precisa = sala.serie > 1 ? Math.ceil((sala.serie+1)/2) : null;
+  const campeao = precisa && sala.vitorias[venc] >= precisa ? venc : null;
+  sala.res = {wo:false, venc, g1, g2, linha, ate, decidido,
+              penLinha: pen ? pen.ev : null,
               pen: pen ? {p1:pen.p1, p2:pen.p2} : null,
               estilos: {1:sala.t[1].estilo, 2:sala.t[2].estilo},
               times: {1: snapshotTime(sala.t[1]), 2: snapshotTime(sala.t[2])},
@@ -345,6 +387,7 @@ function criarSala(cfg){
   const codigo = gerarCodigo();
   const sala = {
     codigo, orc: cfg.orc, tamanho: cfg.tamanho, ligas: cfg.ligas, serie: cfg.serie,
+    velocidade: cfg.velocidade,
     status: "esperando",          // esperando | leilao | tatica | partida | fim
     fase: "lance",                // lance | escalar
     baralho: [], idx: 0,
@@ -371,7 +414,7 @@ const publicoTec = t => t && ({
 function estadoPublico(sala){
   const c = sala.baralho[sala.idx] || null;
   return {
-    codigo:sala.codigo, orc:sala.orc, tamanho:sala.tamanho, ligas:sala.ligas,
+    codigo:sala.codigo, orc:sala.orc, tamanho:sala.tamanho, ligas:sala.ligas, velocidade:sala.velocidade,
     status:sala.status, fase:sala.fase,
     carta:c, idx:sala.idx, total:sala.baralho.length,
     restamMesmaPos: c ? sala.baralho.slice(sala.idx+1).filter(x => x.pos === c.pos).length : 0,
@@ -379,7 +422,7 @@ function estadoPublico(sala){
     pend: sala.pend ? {slot:sala.pend.slot, carta:sala.pend.carta, ops:sala.pend.ops} : null,
     log: sala.log.slice(0,50), res: sala.res,
     serie: {atual:sala.jogo, total:sala.serie, vitorias:{...sala.vitorias},
-            precisa: Math.ceil(sala.serie/2), revanche:{...sala.revanche}},
+            precisa: sala.serie > 1 ? Math.ceil((sala.serie+1)/2) : null, revanche:{...sala.revanche}},
     t: {1: publicoTec(sala.t[1]), 2: publicoTec(sala.t[2])}
   };
 }
@@ -483,12 +526,12 @@ function encerrarLeilao(sala){
       motivo = `${perd.nome} não completou o time — faltaram ${Math.max(faltaA,faltaB)} posições. Time incompleto perde por W.O.`;
     }
     if(venc) sala.vitorias[venc]++;
-    const precisa = Math.ceil(sala.serie/2);
+    const precisa = sala.serie > 1 ? Math.ceil((sala.serie+1)/2) : null;
     sala.status = "fim";
     sala.res = {wo:true, venc, motivo,
       times: {1:snapshotTime(sala.t[1]), 2:snapshotTime(sala.t[2])},
       serie: {atual:sala.jogo, total:sala.serie, precisa, vitorias:{...sala.vitorias},
-              campeao: venc && sala.vitorias[venc] >= precisa ? venc : null}};
+              campeao: precisa && venc && sala.vitorias[venc] >= precisa ? venc : null}};
     transmitir(sala);
     agendarLimpeza(sala, TEMPO_FIM);
     return;
@@ -522,10 +565,11 @@ io.on('connection', (socket) => {
       const tamanho = [5,7,11].includes(Number(d?.tamanho)) ? Number(d.tamanho) : 5;
       const formacao = validaFormacao(tamanho, d?.formacao);
       const serie = [1,3,5,7].includes(Number(d?.serie)) ? Number(d.serie) : 1;
+      const velocidade = ['lento','normal','rapido'].includes(d?.velocidade) ? d.velocidade : 'normal';
       const todas = ligasDisponiveis();
       let ligas = Array.isArray(d?.ligas) ? d.ligas.filter(l => todas.includes(l)) : [];
       if(!ligas.length) ligas = todas;
-      const sala = criarSala({nome, orc, tamanho, formacao, ligas, serie});
+      const sala = criarSala({nome, orc, tamanho, formacao, ligas, serie, velocidade});
       sala.sockets[1] = socket.id; sala.tokens[1] = gerarToken();
       socket.data.codigo = sala.codigo; socket.data.slot = 1;
       socket.join(sala.codigo);
@@ -597,17 +641,43 @@ io.on('connection', (socket) => {
     else transmitir(s);
   });
 
-  socket.on('revanche', () => {
+  socket.on('revanche', (d) => {
     const s = acheSala(socket); if(!s) return;
     if(s.status !== 'partida' && s.status !== 'fim') return;
-    if(s.res?.serie?.campeao) return;             // série encerrada
-    s.revanche[socket.data.slot] = true;
+    const novaSerie = !!d?.novaSerie;
+    if(s.res?.serie?.campeao && !novaSerie) return;   // título fechado: só nova série
+    s.revanche[socket.data.slot] = novaSerie ? 'nova' : true;
     if(s.revanche[1] && s.revanche[2]){
-      s.jogo++;
+      if(s.revanche[1] === 'nova' || s.revanche[2] === 'nova'){
+        s.vitorias = {1:0, 2:0}; s.jogo = 1;
+      } else s.jogo++;
       cancelarLimpeza(s);
       iniciarLeilao(s);
     }
     transmitir(s);
+  });
+
+  /* Solta a cadeira: quem sai para o menu não é reconectado por engano. */
+  socket.on('sair', () => {
+    const s = salas.get(socket.data.codigo); if(!s) return;
+    const slot = socket.data.slot;
+    if(s.sockets[slot] !== socket.id) return;
+    s.tokens[slot] = null;
+    s.sockets[slot] = null;
+    if(s.t[slot]) s.t[slot].online = false;
+    socket.leave(s.codigo);
+    socket.data.codigo = null; socket.data.slot = null;
+    transmitir(s);
+    if(!s.sockets[1] && !s.sockets[2]) agendarLimpeza(s, 15000);
+  });
+
+  /* Espiar a sala antes de entrar, para o convidado escolher a formação certa. */
+  socket.on('espiar', (d, cb) => {
+    const s = salas.get(String(d?.codigo || '').trim().toUpperCase());
+    if(!s) return cb?.({ok:false, erro:'Sala não encontrada.'});
+    cb?.({ok:true, tamanho:s.tamanho, orc:s.orc, serie:s.serie, ligas:s.ligas,
+          velocidade:s.velocidade, cheia: s.status !== 'esperando', anfitriao: s.t[1]?.nome || '',
+          formacaoAnfitriao: s.t[1]?.formacao || null});
   });
 
   socket.on('disconnect', () => {
