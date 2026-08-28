@@ -1003,6 +1003,18 @@ io.on('connection', (socket) => {
     if(slots(s).every(x => !s.sockets[x])) agendarLimpeza(s, 15000);
   });
 
+  /* Almanaque: a base inteira, sob demanda, para o jogador folhear fora da
+     partida. Vai uma vez só e o navegador filtra o resto localmente. */
+  socket.on('almanaque', (d, cb) => {
+    const out = [];
+    for(const pos of POS) for(const tier of TIERS)
+      for(const j of (ELENCO[pos]?.[tier] || []))
+        out.push({n:j[0], ov:j[1], liga:j[2], clube:j[3] || null, pos, tier});
+    cb?.({ok:true, jogadores:out,
+          ligas: ligasDisponiveis().map(l => ({chave:l, rot: LIGAS_ROT[l] || l})),
+          rotulos: ROT, posicoes: POS});
+  });
+
   socket.on('espiar', (d, cb) => {
     const s = salas.get(String(d?.codigo || '').trim().toUpperCase());
     if(!s) return cb?.({ok:false, erro:'Sala não encontrada.'});
