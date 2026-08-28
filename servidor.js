@@ -127,8 +127,9 @@ function poolDe(pos, tier, ligas){
 function necessariosPorPosicao(tecnicos){
   const nec = {}; for(const p of POS) nec[p] = 0;
   for(const t of tecnicos){
-    const f = FORMACOES[t.tamanho][t.formacao];
-    for(const [p, n] of Object.entries(f.slots)) nec[p] += n;
+    /* usa os slots do próprio técnico: pode ser formação pronta ou montada por ele */
+    const sl = t.slots || FORMACOES[t.tamanho][validaFormacao(t.tamanho, t.formacao)].slots;
+    for(const [p, n] of Object.entries(sl)) nec[p] += n;
   }
   return nec;
 }
@@ -179,6 +180,7 @@ function montarBaralho(tecnicos, ligas){
   return baralho;
 }
 
+const validaFormacao = (tam, f) => (FORMACOES[tam] && FORMACOES[tam][f]) ? f : Object.keys(FORMACOES[tam])[0];
 const distancia = (a,b) => Math.abs(ORDEM_PEN.indexOf(a) - ORDEM_PEN.indexOf(b));
 function penalidade(de, para){
   if(de === para) return 0;
@@ -186,15 +188,14 @@ function penalidade(de, para){
   return (de === "goleiro" || para === "goleiro") ? PEN_GK[d] : PEN_LINHA[d];
 }
 function vagasLivres(tec){
-  const f = FORMACOES[tec.tamanho][tec.formacao].slots;
-  return POS.filter(p => (f[p] || 0) > (tec.time[p]?.length || 0));
+  return POS.filter(p => (tec.slots[p] || 0) > (tec.time[p]?.length || 0));
 }
 function opcoes(tec, carta){
   return vagasLivres(tec)
     .map(p => ({pos:p, ov: Math.max(15, carta.ov - penalidade(carta.pos, p)), d: distancia(carta.pos, p)}))
     .sort((a,b) => b.ov - a.ov);
 }
-const totalSlots = tec => Object.values(FORMACOES[tec.tamanho][tec.formacao].slots).reduce((a,b)=>a+b,0);
+const totalSlots = tec => POS.reduce((a,p) => a + (tec.slots[p]||0), 0);
 const escalados  = tec => POS.reduce((s,p) => s + (tec.time[p]?.length || 0), 0);
 const completo   = tec => escalados(tec) >= totalSlots(tec);
 const elencoDe   = tec => POS.flatMap(p => tec.time[p] || []);
@@ -236,13 +237,38 @@ const bonusQuiDef = q => 1 + (q/100)*0.05;
 /* ===========================================================================
    MOTOR DA PARTIDA
    =========================================================================== */
-function forca(tec, pesos){
+/* Peso de referência: a média das formações prontas daquele tamanho. Serve de
+   régua para medir se um time tem gente suficiente em cada setor. */
+function refPesos(tam){
+  const fs = Object.values(FORMACOES[tam]);
+  let d = 0, a = 0;
+  for(const f of fs) for(const [p,n] of Object.entries(f.slots)){ d += n*PESO_DEF[p]; a += n*PESO_ATQ[p]; }
+  return {def: d/fs.length, atq: a/fs.length};
+}
+const REF = {5:refPesos(5), 7:refPesos(7), 11:refPesos(11)};
+
+/* Força de um setor = qualidade média dos jogadores dele × cobertura.
+   A cobertura compara quantos corpos você tem naquele setor com o normal.
+   Sem zagueiro nenhum, a defesa despenca; empilhar zagueiros rende cada vez
+   menos. É o que torna a formação livre uma decisão de verdade. */
+function forca(tec, pesos, ref){
   let s = 0, w = 0;
   for(const p of POS) for(const j of (tec.time[p] || [])){ s += j.overall*pesos[p]; w += pesos[p]; }
-  return w ? s/w : 40;
+  if(!w) return 38;
+  const cobertura = clamp(Math.pow(w / Math.max(0.01, ref), 0.6), 0.55, 1.15);
+  return (s/w) * cobertura;
 }
-const atq = t => forca(t, PESO_ATQ);
-const def = t => forca(t, PESO_DEF);
+const refDe = t => REF[t.tamanho] || REF[11];
+const atq = t => forca(t, PESO_ATQ, refDe(t).atq);
+const def = t => forca(t, PESO_DEF, refDe(t).def);
+function cobertura(tec){
+  const soma = (pesos) => POS.reduce((a,p) => a + (tec.slots[p]||0)*pesos[p], 0);
+  const r = refDe(tec);
+  return {
+    def: clamp(Math.pow(soma(PESO_DEF)/Math.max(.01,r.def), 0.6), 0.55, 1.15),
+    atq: clamp(Math.pow(soma(PESO_ATQ)/Math.max(.01,r.atq), 0.6), 0.55, 1.15)
+  };
+}
 
 function qtdChances(a, d, meu, adv){
   const f = 0.58 + P.amp*lg(a-d, P.k);
@@ -359,7 +385,7 @@ function penaltis(A, B){
 }
 
 const snapshotTime = tec => ({nome:tec.nome, bot:!!tec.bot, time: JSON.parse(JSON.stringify(tec.time)),
-  formacao:tec.formacao, tamanho:tec.tamanho, media:Math.round(media(tec)),
+  formacao:tec.formacao, slots:tec.slots, cobertura:cobertura(tec), tamanho:tec.tamanho, media:Math.round(media(tec)),
   lendas:contaLendas(tec), saldo:tec.saldo, gasto:tec.gasto, estilo:tec.estilo,
   quimica:quimicaDe(tec)});
 
@@ -491,9 +517,10 @@ function gerarCodigo(){
   return c;
 }
 const gerarToken = () => Math.random().toString(36).slice(2) + Date.now().toString(36);
-function tecnico(nome, orc, tamanho, formacao, bot){
+function tecnico(nome, orc, tamanho, formacao, bot, slots){
+  const m = slots ? {formacao, slots} : montaSlots(tamanho, formacao, null);
   return {nome, saldo:orc, gasto:0, time:{}, passou:false, estilo:null, online:true,
-          tamanho, formacao, bot:!!bot, quando:0};
+          tamanho, formacao:m.formacao, slots:m.slots, bot:!!bot, quando:0};
 }
 
 function criarSala(cfg){
@@ -506,13 +533,15 @@ function criarSala(cfg){
     t:{}, sockets:{}, tokens:{},
     lance:0, lanceDe:null, pend:null, log:[], res:null,
     preco:0, precoTeto:0, timerPreco:null,
+    modoRapido:cfg.modoRapido, rodadaVista:0, vistaTorneio:"partida",
     jogo:1, vitorias:{}, revanche:{}, loop:null, timerLimpeza:null
   };
   for(let s = 1; s <= cfg.nT; s++){
     sala.t[s] = null; sala.sockets[s] = null; sala.tokens[s] = null;
     sala.vitorias[s] = 0; sala.revanche[s] = false;
   }
-  sala.t[1] = tecnico(cfg.nome, cfg.orc, cfg.tamanho, cfg.formacao, false);
+  const m1 = montaSlots(cfg.tamanho, cfg.formacao, cfg.formacaoLivre);
+  sala.t[1] = tecnico(cfg.nome, cfg.orc, cfg.tamanho, m1.formacao, false, m1.slots);
   salas.set(codigo, sala);
   sala.loop = setInterval(() => { try{ tickBots(sala); }catch(e){} }, TICK_BOT);
   return sala;
@@ -539,7 +568,7 @@ function completarComBots(sala){
 const publicoTec = t => t && ({
   nome:t.nome, bot:!!t.bot, saldo:t.saldo, gasto:t.gasto, time:t.time,
   passou:t.passou, online:t.online, tamanho:t.tamanho, formacao:t.formacao,
-  slots:FORMACOES[t.tamanho][t.formacao].slots, estiloEscolhido:!!t.estilo,
+  slots:t.slots, cobertura:cobertura(t), estiloEscolhido:!!t.estilo,
   media:Math.round(media(t)), lendas:contaLendas(t), quimica:quimicaDe(t).valor,
   escalados:escalados(t), total:totalSlots(t)
 });
@@ -554,6 +583,7 @@ function estadoPublico(sala){
     status:sala.status, fase:sala.fase, carta:c, idx:sala.idx, total:sala.baralho.length,
     restamMesmaPos: c ? sala.baralho.slice(sala.idx+1).filter(x => x.pos === c.pos).length : 0,
     lance:sala.lance, lanceDe:sala.lanceDe, preco:sala.preco, precoTeto:sala.precoTeto,
+    modoRapido:sala.modoRapido, rodadaVista:sala.rodadaVista, vistaTorneio:sala.vistaTorneio,
     pend: sala.pend ? {slot:sala.pend.slot, carta:sala.pend.carta, ops:sala.pend.ops} : null,
     log:sala.log.slice(0,60), res:sala.res,
     ocupadas: slots(sala).filter(s => sala.t[s]).length,
@@ -687,9 +717,29 @@ function finalizar(sala, op){
   sala.fase = "lance"; sala.pend = null;
   avancar(sala);
 }
+/* Modo rápido: quando TODOS já preencheram uma posição, as cartas restantes
+   dela saem do baralho. Só poda se ainda sobrar carta suficiente para as vagas
+   que faltam, senão o atalho viraria derrota por W.O. */
+function podarBaralho(sala){
+  if(!sala.modoRapido) return;
+  const saturadas = POS.filter(p =>
+    slots(sala).every(x => (sala.t[x].slots[p]||0) <= (sala.t[x].time[p]?.length||0)));
+  if(!saturadas.length) return;
+  const restantes = sala.baralho.slice(sala.idx);
+  const cortadas = restantes.filter(c => saturadas.includes(c.pos));
+  if(!cortadas.length) return;
+  const vagas = slots(sala).reduce((a,x) => a + (totalSlots(sala.t[x]) - escalados(sala.t[x])), 0);
+  if(restantes.length - cortadas.length < vagas + 2) return;
+  sala.baralho = sala.baralho.slice(0, sala.idx)
+    .concat(restantes.filter(c => !saturadas.includes(c.pos)));
+  sala.log.unshift({tier:"nada", txt:
+    `${cortadas.length} carta${cortadas.length>1?"s":""} descartada${cortadas.length>1?"s":""} — todos já preencheram ${saturadas.map(p=>ROT[p].toLowerCase()).join(", ")}`});
+}
+
 function avancar(sala){
   if(sala.log.length > 80) sala.log.length = 80;
   sala.idx++;
+  podarBaralho(sala);
   if(slots(sala).every(s => completo(sala.t[s])) || sala.idx >= sala.baralho.length){ encerrarLeilao(sala); return; }
   prepararCarta(sala);
   transmitir(sala);
@@ -725,6 +775,7 @@ function rodarTorneio(sala){
   const precisa = sala.serie > 1 ? Math.ceil((sala.serie+1)/2) : null;
   const nomes = sala.nT === 8 ? ["Quartas de final","Semifinal","Final"]
               : sala.nT === 4 ? ["Semifinal","Final"] : ["Partida"];
+  sala.rodadaVista = 0; sala.vistaTorneio = "partida";
   sala.res = {
     torneio: sala.nT > 2, nT: sala.nT,
     rodadas: rodadas.map((jogos,i) => ({nome: nomes[i] || `Rodada ${i+1}`, jogos})),
@@ -746,7 +797,23 @@ function acheSala(socket){
   if(s.sockets[socket.data.slot] !== socket.id) return null;
   return s;
 }
-const validaFormacao = (tam, f) => (FORMACOES[tam] && FORMACOES[tam][f]) ? f : Object.keys(FORMACOES[tam])[0];
+/* Aceita uma formação pronta ou uma montada pelo jogador. A única exigência é
+   um goleiro e o total exato de vagas — o resto é escolha dele, com as
+   consequências que a cobertura de setor impõe. */
+function montaSlots(tam, formacao, livre){
+  if(formacao === 'livre' && livre && typeof livre === 'object'){
+    const sl = {}; let tot = 0;
+    for(const p of POS){
+      const n = Math.max(0, Math.min(tam, parseInt(livre[p], 10) || 0));
+      if(n){ sl[p] = n; tot += n; }
+    }
+    sl.goleiro = 1;
+    tot = POS.reduce((a,p) => a + (sl[p]||0), 0);
+    if(tot === tam) return {formacao:'livre', slots:sl};
+  }
+  const f = validaFormacao(tam, formacao);
+  return {formacao:f, slots: {...FORMACOES[tam][f].slots}};
+}
 
 io.on('connection', (socket) => {
   socket.emit('config', {
@@ -760,16 +827,17 @@ io.on('connection', (socket) => {
       const orc  = Math.max(20, Math.min(9999, parseInt(d?.orc, 10) || 100));
       const tamanho = [5,7,11].includes(Number(d?.tamanho)) ? Number(d.tamanho) : 5;
       const nT = [2,4,8].includes(Number(d?.nT)) ? Number(d.nT) : 2;
-      const formacao = validaFormacao(tamanho, d?.formacao);
+      const formacao = d?.formacao === 'livre' ? 'livre' : validaFormacao(tamanho, d?.formacao);
       const serie = (nT === 2 && [1,3,5,7].includes(Number(d?.serie))) ? Number(d.serie) : 1;
       const velocidade = ['lento','normal','rapido'].includes(d?.velocidade) ? d.velocidade : 'normal';
       const bot = NIVEIS_BOT[d?.bot] ? d.bot : 'equilibrado';
       const modoLeilao = ['ingles','holandes'].includes(d?.modoLeilao) ? d.modoLeilao : 'ingles';
       const quimica = !!d?.quimica;
+      const modoRapido = !!d?.modoRapido;
       const todas = ligasDisponiveis();
       let ligas = Array.isArray(d?.ligas) ? d.ligas.filter(l => todas.includes(l)) : [];
       if(!ligas.length) ligas = todas;
-      const sala = criarSala({nome, orc, tamanho, formacao, ligas, serie, velocidade, nT, bot, modoLeilao, quimica});
+      const sala = criarSala({nome, orc, tamanho, formacao, formacaoLivre:d?.livre, ligas, serie, velocidade, nT, bot, modoLeilao, quimica, modoRapido});
       sala.sockets[1] = socket.id; sala.tokens[1] = gerarToken();
       socket.data.codigo = sala.codigo; socket.data.slot = 1;
       socket.join(sala.codigo);
@@ -787,7 +855,8 @@ io.on('connection', (socket) => {
       if(sala.status !== 'esperando') return cb?.({ok:false, erro:'Essa partida já começou.'});
       const livre = slots(sala).find(s => !sala.t[s]);
       if(!livre) return cb?.({ok:false, erro:'Essa sala já está cheia.'});
-      sala.t[livre] = tecnico(nome, sala.orc, sala.tamanho, validaFormacao(sala.tamanho, d?.formacao), false);
+      const mg = montaSlots(sala.tamanho, d?.formacao, d?.livre);
+      sala.t[livre] = tecnico(nome, sala.orc, sala.tamanho, mg.formacao, false, mg.slots);
       sala.sockets[livre] = socket.id; sala.tokens[livre] = gerarToken();
       socket.data.codigo = codigo; socket.data.slot = livre;
       socket.join(codigo);
@@ -870,8 +939,55 @@ io.on('connection', (socket) => {
         s.jogo = 1;
       } else s.jogo++;
       cancelarLimpeza(s);
-      iniciarLeilao(s);
+      s.status = 'preparo';          // antes do próximo leilão dá para remexer no time
+      s.prontos = {};
     }
+    transmitir(s);
+  });
+
+  /* Entre um torneio e o próximo: cada um ajusta a formação, o anfitrião
+     ajusta as ligas e o modo rápido, e ele dá a largada. */
+  socket.on('formacao', (d) => {
+    const s = acheSala(socket); if(!s) return;
+    if(s.status !== 'preparo' && s.status !== 'esperando') return;
+    const t = s.t[socket.data.slot]; if(!t) return;
+    const m = montaSlots(s.tamanho, d?.formacao, d?.livre);
+    t.formacao = m.formacao; t.slots = m.slots;
+    transmitir(s);
+  });
+  socket.on('ajustarSala', (d) => {
+    const s = acheSala(socket); if(!s) return;
+    if(socket.data.slot !== 1) return;
+    if(s.status !== 'preparo' && s.status !== 'esperando') return;
+    const todas = ligasDisponiveis();
+    const ligas = Array.isArray(d?.ligas) ? d.ligas.filter(l => todas.includes(l)) : [];
+    if(ligas.length) s.ligas = ligas;
+    if(typeof d?.modoRapido === 'boolean') s.modoRapido = d.modoRapido;
+    if(['lento','normal','rapido'].includes(d?.velocidade)) s.velocidade = d.velocidade;
+    transmitir(s);
+  });
+  socket.on('largar', () => {
+    const s = acheSala(socket); if(!s) return;
+    if(socket.data.slot !== 1 || s.status !== 'preparo') return;
+    iniciarLeilao(s);
+    transmitir(s);
+  });
+
+  /* Velocidade e avanço do chaveamento: só o anfitrião, para que todos vejam
+     a mesma coisa ao mesmo tempo e ninguém adiante o resultado. */
+  socket.on('velocidade', (d) => {
+    const s = acheSala(socket); if(!s) return;
+    if(socket.data.slot !== 1) return;
+    if(!['lento','normal','rapido'].includes(d?.velocidade)) return;
+    s.velocidade = d.velocidade;
+    transmitir(s);
+  });
+  socket.on('torneioProximo', () => {
+    const s = acheSala(socket); if(!s) return;
+    if(socket.data.slot !== 1 || s.status !== 'partida' || !s.res) return;
+    if(s.vistaTorneio === 'partida'){ s.vistaTorneio = 'chave'; }
+    else if(s.rodadaVista < s.res.rodadas.length - 1){ s.rodadaVista++; s.vistaTorneio = 'partida'; }
+    else { s.vistaTorneio = 'fim'; }
     transmitir(s);
   });
 
@@ -891,7 +1007,7 @@ io.on('connection', (socket) => {
     const s = salas.get(String(d?.codigo || '').trim().toUpperCase());
     if(!s) return cb?.({ok:false, erro:'Sala não encontrada.'});
     cb?.({ok:true, tamanho:s.tamanho, orc:s.orc, serie:s.serie, ligas:s.ligas, nT:s.nT,
-          modoLeilao:s.modoLeilao, quimica:s.quimica, velocidade:s.velocidade, bot:s.bot,
+          modoLeilao:s.modoLeilao, quimica:s.quimica, velocidade:s.velocidade, bot:s.bot, modoRapido:s.modoRapido,
           cheia: s.status !== 'esperando' || !slots(s).some(x => !s.t[x]),
           anfitriao: s.t[1]?.nome || '', ocupadas: slots(s).filter(x => s.t[x]).length});
   });
@@ -930,4 +1046,5 @@ if(require.main === module){
 module.exports = {montarBaralho, tamanhoBaralho, necessariosPorPosicao, criarSala, iniciarLeilao,
   completarComBots, darLance, passar, comprarHolandes, finalizar, opcoes, rodarTorneio,
   simularPartida, quimicaDe, valorBot, tickBots, salas, slots, POS, FORMACOES, ESTILOS,
-  NIVEIS_BOT, completo, escalados, totalSlots, media, ligasDisponiveis, todosEstilos, prepararCarta};
+  NIVEIS_BOT, completo, escalados, totalSlots, media, ligasDisponiveis, todosEstilos, prepararCarta,
+  montaSlots, cobertura, podarBaralho, REF};
